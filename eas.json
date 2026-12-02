@@ -34,9 +34,7 @@
         "buildType": "apk"
       },
       "ios": {
-        "distribution": "store",
-        "buildConfiguration": "Release",
-        "autoIncrement": true
+        "buildConfiguration": "Release"
       }
     },
     "production": {
@@ -61,13 +59,6 @@
       "extends": "development",
       "ios": {
         "simulator": true
-      }
-    }
-  },
-  "submit": {
-    "preview": {
-      "ios": {
-        "ascAppId": "6835014729"
       }
     }
   }
