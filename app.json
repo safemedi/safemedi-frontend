@@ -12,6 +12,7 @@
       "icon": "./assets/ios/ios-icon.png",
       "supportsTablet": true,
       "bundleIdentifier": "com.safemedi",
+      "associatedDomains": ["applinks:dev-api.safemedi.store", "applinks:api.safemedi.store"],
       "infoPlist": {
         "NSCameraUsageDescription": "처방전을 촬영하려면 카메라 접근 권한이 필요합니다.",
         "NSPhotoLibraryUsageDescription": "처방전 이미지를 선택하려면 사진 접근 권한이 필요합니다.",
