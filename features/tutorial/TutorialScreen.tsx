@@ -13,6 +13,7 @@ import { SegmentedStepProgress } from "@/components/ui/SegmentedStepProgress";
 import { palette } from "@/constants/design-tokens";
 import { useAuthRouteState } from "@/hooks/useAuthRouteState";
 import { useScreenBottomPadding } from "@/hooks/useScreenBottomPadding";
+import { getPostAuthHref } from "@/stores/invitationNavigationStore";
 import { useUserStore } from "@/stores/userStore";
 import { userToTutorialRegistrationBody } from "@/utils/user-mapper";
 import { Step1 } from "./components/Step1";
@@ -61,9 +62,10 @@ export function TutorialScreen() {
       setStep(0);
       return;
     }
+    const destination = getPostAuthHref();
     try {
       await completeTutorial.mutateAsync(userToTutorialRegistrationBody(latest));
-      router.replace("/(tabs)/dashboard");
+      router.replace(destination);
     } catch (error) {
       const message = await getApiErrorMessage(error, "튜토리얼 저장에 실패했습니다.");
       Alert.alert("오류", message);

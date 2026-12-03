@@ -4,11 +4,15 @@ import { isUnauthorizedError } from "@/api/error";
 import { useUserProfile } from "@/api/queries/user";
 import { useLogout } from "@/hooks/useLogout";
 import { useSessionHydrated } from "@/hooks/useSessionHydrated";
+import { getPostAuthHref, useInvitationNavigationStore } from "@/stores/invitationNavigationStore";
 import { useSessionStore } from "@/stores/sessionStore";
 import { useUserStore } from "@/stores/userStore";
 import { profileToUser } from "@/utils/user-mapper";
 
-export type AuthRouteHref = "/(auth)/login" | "/(auth)/tutorial" | "/(tabs)/dashboard";
+export type AuthRouteHref =
+  | "/(auth)/login"
+  | "/(auth)/tutorial"
+  | ReturnType<typeof getPostAuthHref>;
 
 type AuthRouteState =
   | { kind: "loading" }
@@ -16,6 +20,7 @@ type AuthRouteState =
   | { kind: "redirect"; href: AuthRouteHref };
 
 export function useAuthRouteState(): AuthRouteState {
+  useInvitationNavigationStore((state) => state.pendingToken);
   const hydrated = useSessionHydrated();
   const accessToken = useSessionStore((s) => s.accessToken);
   const isTutorialCompleted = useSessionStore((s) => s.isTutorialCompleted);
@@ -71,5 +76,5 @@ export function useAuthRouteState(): AuthRouteState {
     return { kind: "redirect", href: "/(auth)/tutorial" };
   }
 
-  return { kind: "redirect", href: "/(tabs)/dashboard" };
+  return { kind: "redirect", href: getPostAuthHref() };
 }

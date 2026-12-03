@@ -1,5 +1,6 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { Alert } from "react-native";
+import { useInvitationNavigationStore } from "@/stores/invitationNavigationStore";
 import type { User } from "@/stores/userStore";
 import { TutorialScreen } from "../TutorialScreen";
 
@@ -160,6 +161,7 @@ jest.mock("../components/Step4", () => ({ Step4: mockCreateStep("Step4") }));
 describe("TutorialScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    useInvitationNavigationStore.setState({ pendingToken: null });
     mockAuthState = { kind: "redirect", href: "/(auth)/tutorial" };
     mockUser = {
       id: "me",
@@ -248,6 +250,28 @@ describe("TutorialScreen", () => {
     await waitFor(() => {
       expect(mockMutateAsync).toHaveBeenCalledTimes(1);
       expect(mockRouterReplace).toHaveBeenCalledWith("/(tabs)/dashboard");
+    });
+  });
+
+  it("완료 요청 중 초대 목적지가 소비되어도 원래 초대로 돌아간다", async () => {
+    useInvitationNavigationStore.setState({ pendingToken: "invite-token" });
+    mockMutateAsync.mockImplementationOnce(async () => {
+      // onSuccess의 인증 상태 변경으로 초대 화면이 먼저 열린 상황이다.
+      useInvitationNavigationStore.setState({ pendingToken: null });
+      await Promise.resolve();
+    });
+    const { getByLabelText } = render(<TutorialScreen />);
+    for (let step = 0; step < 3; step += 1) {
+      await act(async () => {
+        fireEvent.press(getByLabelText("다음 단계"));
+      });
+    }
+    await act(async () => {
+      fireEvent.press(getByLabelText("튜토리얼 완료"));
+    });
+    expect(mockRouterReplace).toHaveBeenCalledWith({
+      pathname: "/(detail)/invite/[token]",
+      params: { token: "invite-token" },
     });
   });
 
