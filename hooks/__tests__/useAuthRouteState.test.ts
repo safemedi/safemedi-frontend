@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { useAuthRouteState } from "@/hooks/useAuthRouteState";
+import { useInvitationNavigationStore } from "@/stores/invitationNavigationStore";
 import type { User } from "@/stores/userStore";
 
 const mockRemoveQueries = jest.fn();
@@ -93,6 +94,7 @@ jest.mock("@/utils/user-mapper", () => ({
 }));
 
 function resetMocks() {
+  useInvitationNavigationStore.setState({ pendingToken: null });
   mockHydrated = true;
   mockUnauthorized = false;
   mockAccessToken = "token";
@@ -171,6 +173,22 @@ describe("useAuthRouteState", () => {
     await waitFor(() => {
       expect(mockSetUser).toHaveBeenCalledTimes(1);
     });
+    expect(result.current).toEqual({ kind: "redirect", href: "/(auth)/tutorial" });
+  });
+
+  it("로그인과 튜토리얼 완료 후 대기 중인 초대로 돌아간다", () => {
+    useInvitationNavigationStore.setState({ pendingToken: "invite-token" });
+    mockProfile = { isTutorialCompleted: true };
+    const { result } = renderHook(() => useAuthRouteState());
+    expect(result.current).toEqual({
+      kind: "redirect",
+      href: { pathname: "/(detail)/invite/[token]", params: { token: "invite-token" } },
+    });
+  });
+
+  it("대기 중인 초대가 있어도 튜토리얼을 먼저 완료한다", () => {
+    useInvitationNavigationStore.setState({ pendingToken: "invite-token" });
+    const { result } = renderHook(() => useAuthRouteState());
     expect(result.current).toEqual({ kind: "redirect", href: "/(auth)/tutorial" });
   });
 

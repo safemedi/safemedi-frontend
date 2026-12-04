@@ -1,5 +1,7 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { Alert } from "react-native";
+import type { AuthRouteHref } from "@/hooks/useAuthRouteState";
+import { useInvitationNavigationStore } from "@/stores/invitationNavigationStore";
 import type { User } from "@/stores/userStore";
 import { TutorialScreen } from "../TutorialScreen";
 
@@ -11,7 +13,7 @@ const mockParseApiError = jest.fn();
 let mockAuthState:
   | { kind: "loading" }
   | { kind: "error"; retry: () => void; logout: () => void }
-  | { kind: "redirect"; href: "/(auth)/tutorial" | "/(auth)/login" | "/(tabs)/dashboard" } = {
+  | { kind: "redirect"; href: AuthRouteHref } = {
   kind: "redirect",
   href: "/(auth)/tutorial",
 };
@@ -41,7 +43,16 @@ jest.mock("expo-router", () => {
   const React = require("react");
   const { Text } = require("react-native");
   return {
-    Redirect: ({ href }: { href: string }) => React.createElement(Text, null, `redirect:${href}`),
+    Redirect: ({ href }: { href: AuthRouteHref }) => {
+      React.useEffect(() => {
+        mockRouterReplace(href);
+      }, [href]);
+      return React.createElement(
+        Text,
+        null,
+        `redirect:${typeof href === "string" ? href : href.pathname}`,
+      );
+    },
     useRouter: () => ({ replace: mockRouterReplace }),
   };
 });
@@ -160,6 +171,7 @@ jest.mock("../components/Step4", () => ({ Step4: mockCreateStep("Step4") }));
 describe("TutorialScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    useInvitationNavigationStore.setState({ pendingToken: null });
     mockAuthState = { kind: "redirect", href: "/(auth)/tutorial" };
     mockUser = {
       id: "me",
@@ -220,8 +232,8 @@ describe("TutorialScreen", () => {
     });
   });
 
-  it("마지막 단계 완료 시 튜토리얼 저장 후 대시보드로 이동한다", async () => {
-    const { getByLabelText } = render(<TutorialScreen />);
+  it("마지막 단계 완료 시 인증 상태에 따라 대시보드로 이동한다", async () => {
+    const { getByLabelText, rerender, getByText } = render(<TutorialScreen />);
 
     await act(async () => {
       fireEvent.press(getByLabelText("다음 단계"));
@@ -247,8 +259,58 @@ describe("TutorialScreen", () => {
 
     await waitFor(() => {
       expect(mockMutateAsync).toHaveBeenCalledTimes(1);
-      expect(mockRouterReplace).toHaveBeenCalledWith("/(tabs)/dashboard");
     });
+    mockAuthState = { kind: "redirect", href: "/(tabs)/dashboard" };
+    rerender(<TutorialScreen />);
+    expect(getByText("redirect:/(tabs)/dashboard")).toBeTruthy();
+    expect(mockRouterReplace).toHaveBeenCalledTimes(1);
+    expect(mockRouterReplace).toHaveBeenCalledWith("/(tabs)/dashboard");
+  });
+
+  it.each([
+    ["수락", "/(detail)/family/manage"],
+    ["거절", "/(tabs)/dashboard"],
+  ])("초대 %s 후 프로필 갱신이 끝나도 초대 화면을 다시 열지 않는다", async (_action, destination) => {
+    let finishProfileRefresh: () => void = () => {
+      throw new Error("갱신 대기가 시작되지 않았습니다.");
+    };
+    const profileRefresh = new Promise<void>((resolve) => {
+      finishProfileRefresh = resolve;
+    });
+    const inviteHref = {
+      pathname: "/(detail)/invite/[token]" as const,
+      params: { token: "invite-token" },
+    };
+    useInvitationNavigationStore.setState({ pendingToken: "invite-token" });
+    mockMutateAsync.mockImplementationOnce(() => {
+      // 실제 onSuccess처럼 인증 상태는 먼저 바뀌고 프로필 갱신은 계속 대기한다.
+      mockAuthState = { kind: "redirect", href: inviteHref };
+      return profileRefresh;
+    });
+    const { getByLabelText, rerender, unmount } = render(<TutorialScreen />);
+    for (let step = 0; step < 3; step += 1) {
+      await act(async () => {
+        fireEvent.press(getByLabelText("다음 단계"));
+      });
+    }
+    await act(async () => {
+      fireEvent.press(getByLabelText("튜토리얼 완료"));
+    });
+    expect(mockMutateAsync).toHaveBeenCalledTimes(1);
+    rerender(<TutorialScreen />);
+    expect(mockRouterReplace).toHaveBeenCalledTimes(1);
+    expect(mockRouterReplace).toHaveBeenLastCalledWith(inviteHref);
+
+    // 초대 화면으로 전환되어 튜토리얼은 언마운트되고, 수락/거절 후 다른 화면에 도착한다.
+    unmount();
+    useInvitationNavigationStore.setState({ pendingToken: null });
+    mockRouterReplace(destination);
+    await act(async () => {
+      finishProfileRefresh();
+      await profileRefresh;
+    });
+    expect(mockRouterReplace).toHaveBeenCalledTimes(2);
+    expect(mockRouterReplace).toHaveBeenLastCalledWith(destination);
   });
 
   it("마지막 단계 저장 실패 시 파싱된 메시지로 Alert를 노출한다", async () => {
