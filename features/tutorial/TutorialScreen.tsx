@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Redirect, useRouter } from "expo-router";
+import { Redirect } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,7 +13,6 @@ import { SegmentedStepProgress } from "@/components/ui/SegmentedStepProgress";
 import { palette } from "@/constants/design-tokens";
 import { useAuthRouteState } from "@/hooks/useAuthRouteState";
 import { useScreenBottomPadding } from "@/hooks/useScreenBottomPadding";
-import { getPostAuthHref } from "@/stores/invitationNavigationStore";
 import { useUserStore } from "@/stores/userStore";
 import { userToTutorialRegistrationBody } from "@/utils/user-mapper";
 import { Step1 } from "./components/Step1";
@@ -25,7 +24,6 @@ import type { StepHandle } from "./types";
 const TOTAL_STEPS = 4;
 
 export function TutorialScreen() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const bottomPadding = useScreenBottomPadding(16);
   const authState = useAuthRouteState();
@@ -62,10 +60,8 @@ export function TutorialScreen() {
       setStep(0);
       return;
     }
-    const destination = getPostAuthHref();
     try {
       await completeTutorial.mutateAsync(userToTutorialRegistrationBody(latest));
-      router.replace(destination);
     } catch (error) {
       const message = await getApiErrorMessage(error, "튜토리얼 저장에 실패했습니다.");
       Alert.alert("오류", message);
