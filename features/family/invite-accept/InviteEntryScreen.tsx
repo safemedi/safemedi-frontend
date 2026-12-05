@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useRootNavigationState } from "expo-router";
 import { useEffect } from "react";
 
 import { AuthGateView } from "@/components/AuthGateView";
@@ -7,6 +7,8 @@ import { useAuthRouteState } from "@/hooks/useAuthRouteState";
 import { useInvitationNavigationStore } from "@/stores/invitationNavigationStore";
 
 export function InviteEntryScreen() {
+  const rootNavigationState = useRootNavigationState();
+  const isNavigationReady = !!rootNavigationState?.key;
   const params = useLocalSearchParams<{ token?: string | string[] }>();
   const rawToken = Array.isArray(params.token) ? params.token[0] : params.token;
   const token = rawToken || null;
@@ -19,11 +21,11 @@ export function InviteEntryScreen() {
   useEffect(() => {
     if (needsAuthentication) {
       setPendingToken(token);
-      router.replace(authHref);
+      if (isNavigationReady) router.replace(authHref);
     } else if (isReady) {
       setPendingToken(null);
     }
-  }, [authHref, isReady, needsAuthentication, setPendingToken, token]);
+  }, [authHref, isNavigationReady, isReady, needsAuthentication, setPendingToken, token]);
 
   if (authState.kind === "error") {
     return <AuthGateView kind="error" onRetry={authState.retry} onLogout={authState.logout} />;

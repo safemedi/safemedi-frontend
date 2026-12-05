@@ -3,6 +3,7 @@ import { useInvitationNavigationStore } from "@/stores/invitationNavigationStore
 import InviteTokenRoute from "../[token]";
 
 const mockReplace = jest.fn();
+let mockNavigationReady = true;
 let mockAuthHref = "/(tabs)/dashboard";
 
 jest.mock("@/hooks/useAuthRouteState", () => ({
@@ -14,6 +15,7 @@ const mockUseLocalSearchParams = jest.fn();
 const mockInviteAcceptScreen = jest.fn<null, [{ token: string | null }]>(() => null);
 
 jest.mock("expo-router", () => ({
+  useRootNavigationState: () => (mockNavigationReady ? { key: "root" } : undefined),
   router: { replace: (href: string) => mockReplace(href) },
   useLocalSearchParams: () => mockUseLocalSearchParams(),
 }));
@@ -25,8 +27,23 @@ jest.mock("@/features/family/invite-accept/InviteAcceptScreen", () => ({
 describe("app/(detail)/invite/[token]", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockNavigationReady = true;
     mockAuthHref = "/(tabs)/dashboard";
     useInvitationNavigationStore.setState({ pendingToken: null });
+  });
+
+  it("루트가 준비되기 전에는 초대만 보관하고 준비 후 로그인으로 이동한다", () => {
+    mockNavigationReady = false;
+    mockAuthHref = "/(auth)/login";
+    mockUseLocalSearchParams.mockReturnValue({ token: "invite-token" });
+    const { rerender } = render(<InviteTokenRoute />);
+    expect(useInvitationNavigationStore.getState().pendingToken).toBe("invite-token");
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(mockInviteAcceptScreen).not.toHaveBeenCalled();
+    mockNavigationReady = true;
+    rerender(<InviteTokenRoute />);
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+    expect(mockReplace).toHaveBeenCalledWith("/(auth)/login");
   });
 
   it("로그인이 필요하면 초대를 보관하고 로그인 화면으로 이동한다", () => {
