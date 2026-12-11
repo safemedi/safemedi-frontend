@@ -18,6 +18,10 @@ async function performRefresh(): Promise<string | null> {
 
   const response = await postReissueToken(refreshToken).catch((error) => {
     if (isRefreshTokenRejected(error)) {
+      // 이전 세션의 실패가 새 로그인 세션을 만료시키지 않도록 확인한다.
+      if (useSessionStore.getState().refreshToken === refreshToken) {
+        useSessionStore.getState().clearSession();
+      }
       return null;
     }
     throw error;

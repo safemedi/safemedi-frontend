@@ -1,6 +1,9 @@
 const mockPostReissueToken = jest.fn<Promise<unknown>, [string]>();
 const mockSetAccessToken = jest.fn();
 const mockSetRefreshToken = jest.fn();
+const mockClearSession = jest.fn(() => {
+  mockRefreshToken = null;
+});
 
 let mockRefreshToken: string | null = "old-refresh-token";
 
@@ -22,6 +25,7 @@ jest.mock("@/stores/sessionStore", () => ({
   useSessionStore: {
     getState: () => ({
       refreshToken: mockRefreshToken,
+      clearSession: mockClearSession,
       setAccessToken: mockSetAccessToken,
       setRefreshToken: mockSetRefreshToken,
     }),
@@ -70,13 +74,16 @@ describe("api/token-refresh", () => {
     expect(result).toBeNull();
   });
 
-  it("재발급 API가 401(refreshToken 거부)로 실패하면 null을 반환하고 세션을 갱신하지 않는다", async () => {
+  it("재발급 API가 401이면 세션을 정리하고 이후 갱신을 차단한다", async () => {
     mockPostReissueToken.mockRejectedValue(httpError(401));
     const { refreshAccessToken } = loadTokenRefresh();
 
     const result = await refreshAccessToken();
 
     expect(result).toBeNull();
+    expect(mockClearSession).toHaveBeenCalledTimes(1);
+    await expect(refreshAccessToken()).resolves.toBeNull();
+    expect(mockPostReissueToken).toHaveBeenCalledTimes(1);
     expect(mockSetAccessToken).not.toHaveBeenCalled();
     expect(mockSetRefreshToken).not.toHaveBeenCalled();
   });
@@ -89,6 +96,7 @@ describe("api/token-refresh", () => {
     await expect(refreshAccessToken()).rejects.toBe(networkError);
     expect(mockSetAccessToken).not.toHaveBeenCalled();
     expect(mockSetRefreshToken).not.toHaveBeenCalled();
+    expect(mockClearSession).not.toHaveBeenCalled();
   });
 
   it("재발급 API가 5xx로 실패하면 세션을 정리하지 않고 오류를 그대로 던진다", async () => {
@@ -117,6 +125,23 @@ describe("api/token-refresh", () => {
     expect(result).toBeNull();
     expect(mockSetAccessToken).not.toHaveBeenCalled();
     expect(mockSetRefreshToken).not.toHaveBeenCalled();
+  });
+
+  it("이전 세션의 갱신이 401로 실패해도 새 로그인 세션은 정리하지 않는다", async () => {
+    let rejectRefresh: (error: unknown) => void = () => {};
+    mockPostReissueToken.mockReturnValue(
+      new Promise((_, reject) => {
+        rejectRefresh = reject;
+      }),
+    );
+    const { refreshAccessToken } = loadTokenRefresh();
+    const pending = refreshAccessToken();
+    mockRefreshToken = "new-login-refresh-token";
+    rejectRefresh(httpError(401));
+
+    await expect(pending).resolves.toBeNull();
+    expect(mockClearSession).not.toHaveBeenCalled();
+    expect(mockRefreshToken).toBe("new-login-refresh-token");
   });
 
   it("동시에 여러 번 호출되어도 재발급 API는 한 번만 호출된다(single-flight)", async () => {

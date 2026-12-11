@@ -223,7 +223,15 @@ export const api: KyInstance = ky.create({
           return;
         }
 
-        const newAccessToken = await refreshAccessToken();
+        const currentAccessToken = useSessionStore.getState().accessToken;
+        const requestAccessToken = request.headers.get("Authorization");
+        // 이전 토큰으로 보낸 요청의 401이 늦게 도착했다면 완료된 갱신 결과를 재사용한다.
+        const newAccessToken =
+          currentAccessToken &&
+          requestAccessToken !== null &&
+          requestAccessToken !== `Bearer ${currentAccessToken}`
+            ? currentAccessToken
+            : await refreshAccessToken();
         if (!newAccessToken || hasSessionChanged(options?.context)) {
           return;
         }
