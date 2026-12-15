@@ -1,12 +1,13 @@
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import * as Sentry from "@sentry/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import { TamaguiProvider } from "tamagui";
 
 import { sanitizeUrlForLog } from "@/api/client";
+import { queryClient } from "@/api/query-client";
 import { ProfileSync } from "@/components/ProfileSync";
 import { PushNotificationSync } from "@/components/PushNotificationSync";
 import { palette } from "@/constants/design-tokens";
@@ -31,14 +32,6 @@ Sentry.init({
       breadcrumb.data = { ...breadcrumb.data, url: sanitizeUrlForLog(url) };
     }
     return breadcrumb;
-  },
-});
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-    },
   },
 });
 

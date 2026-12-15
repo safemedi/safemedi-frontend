@@ -1,11 +1,17 @@
 const mockPostReissueToken = jest.fn<Promise<unknown>, [string]>();
 const mockSetAccessToken = jest.fn();
 const mockSetRefreshToken = jest.fn();
+const mockRemoveQueries = jest.fn();
+const mockClearUser = jest.fn();
+const mockRestoreDeviceTokenState = jest.fn();
+const mockMarkDeviceTokenCleanupPending = jest.fn();
+const mockClearRegisteredDeviceToken = jest.fn();
 const mockClearSession = jest.fn(() => {
   mockRefreshToken = null;
 });
 
 let mockRefreshToken: string | null = "old-refresh-token";
+let mockSessionVersion = 1;
 
 jest.mock("ky", () => ({
   __esModule: true,
@@ -17,6 +23,21 @@ jest.mock("@/api/endpoints/auth", () => ({
   postReissueToken: (refreshToken: string) => mockPostReissueToken(refreshToken),
 }));
 
+jest.mock("@/api/query-client", () => ({
+  queryClient: { removeQueries: mockRemoveQueries },
+}));
+
+jest.mock("@/hooks/pushNotificationTokenStore", () => ({
+  restoreDeviceTokenState: () => mockRestoreDeviceTokenState(),
+  getRegisteredDeviceToken: () => "registered-device-token",
+  markDeviceTokenCleanupPending: (token: string) => mockMarkDeviceTokenCleanupPending(token),
+  clearRegisteredDeviceToken: () => mockClearRegisteredDeviceToken(),
+}));
+
+jest.mock("@/stores/userStore", () => ({
+  useUserStore: { getState: () => ({ clearUser: mockClearUser }) },
+}));
+
 function httpError(status: number): { response: { status: number } } {
   return { response: { status } };
 }
@@ -25,6 +46,7 @@ jest.mock("@/stores/sessionStore", () => ({
   useSessionStore: {
     getState: () => ({
       refreshToken: mockRefreshToken,
+      sessionVersion: mockSessionVersion,
       clearSession: mockClearSession,
       setAccessToken: mockSetAccessToken,
       setRefreshToken: mockSetRefreshToken,
@@ -32,21 +54,28 @@ jest.mock("@/stores/sessionStore", () => ({
   },
 }));
 
-function loadTokenRefresh(): { refreshAccessToken: () => Promise<string | null> } {
-  let moduleExports: { refreshAccessToken: () => Promise<string | null> } | undefined;
+function loadTokenRefresh() {
+  let refreshModule: typeof import("../token-refresh") | undefined;
+  let deviceLifecycle: typeof import("@/hooks/deviceTokenLifecycle") | undefined;
   jest.isolateModules(() => {
-    moduleExports = require("../token-refresh");
+    refreshModule = require("../token-refresh");
+    deviceLifecycle = require("@/hooks/deviceTokenLifecycle");
   });
-  if (!moduleExports) {
-    throw new Error("token-refresh 모듈을 불러오지 못했습니다.");
+  if (!refreshModule || !deviceLifecycle) {
+    throw new Error("세션 갱신 모듈을 불러오지 못했습니다.");
   }
-  return moduleExports;
+  const { runDeviceTokenOperation } = deviceLifecycle;
+  return {
+    ...refreshModule,
+    waitForDeviceCleanup: () => runDeviceTokenOperation(async () => {}),
+  };
 }
 
 describe("api/token-refresh", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockRefreshToken = "old-refresh-token";
+    mockSessionVersion = 1;
   });
 
   it("refreshToken으로 재발급에 성공하면 세션을 갱신하고 새 accessToken을 반환한다", async () => {
@@ -74,16 +103,36 @@ describe("api/token-refresh", () => {
     expect(result).toBeNull();
   });
 
-  it("재발급 API가 401이면 세션을 정리하고 이후 갱신을 차단한다", async () => {
+  it("재발급 API가 401이면 세션과 인증 캐시를 즉시 정리하고 기기 토큰 정리를 예약한다", async () => {
     mockPostReissueToken.mockRejectedValue(httpError(401));
-    const { refreshAccessToken } = loadTokenRefresh();
+    let finishRestore: () => void = () => {};
+    mockRestoreDeviceTokenState.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finishRestore = resolve;
+      }),
+    );
+    const { refreshAccessToken, waitForDeviceCleanup } = loadTokenRefresh();
 
-    const result = await refreshAccessToken();
+    await expect(refreshAccessToken()).resolves.toBeNull();
 
-    expect(result).toBeNull();
     expect(mockClearSession).toHaveBeenCalledTimes(1);
+    expect(mockClearUser).toHaveBeenCalledTimes(1);
+    expect(mockRemoveQueries).toHaveBeenCalledWith({ queryKey: ["dashboard"] });
+    const removedQueries = mockRemoveQueries.mock.calls.length;
+    expect(mockMarkDeviceTokenCleanupPending).not.toHaveBeenCalled();
     await expect(refreshAccessToken()).resolves.toBeNull();
     expect(mockPostReissueToken).toHaveBeenCalledTimes(1);
+
+    mockRefreshToken = "new-login-refresh-token";
+    mockSessionVersion += 1;
+    finishRestore();
+    await waitForDeviceCleanup();
+
+    expect(mockMarkDeviceTokenCleanupPending).toHaveBeenCalledWith("registered-device-token");
+    expect(mockClearRegisteredDeviceToken).toHaveBeenCalledTimes(1);
+    expect(mockClearSession).toHaveBeenCalledTimes(1);
+    expect(mockRemoveQueries).toHaveBeenCalledTimes(removedQueries);
+    expect(mockRefreshToken).toBe("new-login-refresh-token");
     expect(mockSetAccessToken).not.toHaveBeenCalled();
     expect(mockSetRefreshToken).not.toHaveBeenCalled();
   });
@@ -127,7 +176,10 @@ describe("api/token-refresh", () => {
     expect(mockSetRefreshToken).not.toHaveBeenCalled();
   });
 
-  it("이전 세션의 갱신이 401로 실패해도 새 로그인 세션은 정리하지 않는다", async () => {
+  it.each([
+    ["갱신 토큰", "new-login-refresh-token", 1],
+    ["세션 버전", "old-refresh-token", 2],
+  ])("%s이 변경되면 이전 갱신의 401로 새 세션을 정리하지 않는다", async (_, refreshToken, version) => {
     let rejectRefresh: (error: unknown) => void = () => {};
     mockPostReissueToken.mockReturnValue(
       new Promise((_, reject) => {
@@ -136,12 +188,15 @@ describe("api/token-refresh", () => {
     );
     const { refreshAccessToken } = loadTokenRefresh();
     const pending = refreshAccessToken();
-    mockRefreshToken = "new-login-refresh-token";
+    mockRefreshToken = refreshToken;
+    mockSessionVersion = version;
     rejectRefresh(httpError(401));
 
     await expect(pending).resolves.toBeNull();
     expect(mockClearSession).not.toHaveBeenCalled();
-    expect(mockRefreshToken).toBe("new-login-refresh-token");
+    expect(mockRefreshToken).toBe(refreshToken);
+    expect(mockRemoveQueries).not.toHaveBeenCalled();
+    expect(mockRestoreDeviceTokenState).not.toHaveBeenCalled();
   });
 
   it("동시에 여러 번 호출되어도 재발급 API는 한 번만 호출된다(single-flight)", async () => {
