@@ -1,5 +1,7 @@
 import { isHTTPError } from "ky";
 import { postReissueToken } from "@/api/endpoints/auth";
+import { queryClient } from "@/api/query-client";
+import { expireSession } from "@/api/session-cleanup";
 import { useSessionStore } from "@/stores/sessionStore";
 
 let refreshPromise: Promise<string | null> | null = null;
@@ -11,13 +13,21 @@ function isRefreshTokenRejected(error: unknown): boolean {
 }
 
 async function performRefresh(): Promise<string | null> {
-  const refreshToken = useSessionStore.getState().refreshToken;
+  const { refreshToken, sessionVersion } = useSessionStore.getState();
   if (!refreshToken) {
     return null;
   }
 
   const response = await postReissueToken(refreshToken).catch((error) => {
     if (isRefreshTokenRejected(error)) {
+      // 이전 세션의 실패가 새 로그인 세션을 만료시키지 않도록 확인한다.
+      const currentSession = useSessionStore.getState();
+      if (
+        currentSession.sessionVersion === sessionVersion &&
+        currentSession.refreshToken === refreshToken
+      ) {
+        void expireSession(queryClient);
+      }
       return null;
     }
     throw error;

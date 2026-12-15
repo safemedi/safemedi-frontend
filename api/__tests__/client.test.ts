@@ -714,6 +714,21 @@ describe("api/client", () => {
     expect(result).toBe("RETRY_MARKER");
   });
 
+  it("이전 토큰의 401이 늦게 도착하면 현재 토큰으로 재시도하고 재발급하지 않는다", async () => {
+    const options = loadClient({ token: "new-access-token" });
+    const request = new Request("https://api.example.com/api/v1/users/me", {
+      headers: { Authorization: "Bearer old-access-token" },
+    });
+
+    const result = await options.hooks.afterResponse[1]?.(
+      createAfterResponseState(request, new Response(null, { status: 401 })),
+    );
+
+    expect(mockRefreshAccessToken).not.toHaveBeenCalled();
+    expect(request.headers.get("Authorization")).toBe("Bearer new-access-token");
+    expect(result).toBe("RETRY_MARKER");
+  });
+
   it("재발급에 실패하면 재시도하지 않고 401 응답을 그대로 둔다", async () => {
     mockRefreshAccessToken.mockResolvedValue(null);
     const options = loadClient();

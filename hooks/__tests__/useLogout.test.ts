@@ -33,13 +33,17 @@ jest.mock("@/hooks/pushNotificationTokenStore", () => ({
 }));
 
 jest.mock("@/stores/sessionStore", () => ({
-  useSessionStore: (selector: (state: { clearSession: () => void }) => unknown) =>
-    selector({ clearSession: mockClearSession }),
+  useSessionStore: {
+    getState: () => ({
+      accessToken: "access-token",
+      sessionVersion: 1,
+      clearSession: mockClearSession,
+    }),
+  },
 }));
 
 jest.mock("@/stores/userStore", () => ({
-  useUserStore: (selector: (state: { clearUser: () => void }) => unknown) =>
-    selector({ clearUser: mockClearUser }),
+  useUserStore: { getState: () => ({ clearUser: mockClearUser }) },
 }));
 
 describe("useLogout", () => {
