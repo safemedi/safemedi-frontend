@@ -156,9 +156,12 @@ export function usePrescriptionScanResultViewModel(): PrescriptionScanResultView
     name: "medications",
   });
 
+  // 최초 값은 useForm이 적용한다. 열린 화면에서 초안이 교체될 때만 초기화한다.
+  const previousValues = useRef(initialValues);
   useEffect(() => {
-    if (!initialValues) return;
-    reset(initialValues);
+    const changed = previousValues.current !== initialValues;
+    previousValues.current = initialValues;
+    if (changed && initialValues) reset(initialValues);
   }, [initialValues, reset]);
 
   useEffect(() => {
