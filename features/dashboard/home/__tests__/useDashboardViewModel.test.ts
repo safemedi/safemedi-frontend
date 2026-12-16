@@ -337,6 +337,25 @@ describe("useDashboardViewModel", () => {
     expect(mockPrescriptionsRefetch).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["유효한 캐시", false, 0, 0],
+    ["만료된 캐시", true, 0, 1],
+    ["전날 캐시", false, 1, 1],
+  ] as const)("포커스 시 %s에 맞게 처방전을 조회한다", async (_, isStale, days, calls) => {
+    const date = new Date();
+    date.setDate(date.getDate() - days);
+    mockUsePrescriptionsQuery.mockReturnValue({
+      isSuccess: true,
+      isStale,
+      dataUpdatedAt: date.getTime(),
+      refetch: mockPrescriptionsRefetch,
+    } as unknown as ReturnType<typeof usePrescriptionsQuery>);
+    const { result } = renderHook(() => useDashboardViewModel());
+    await result.current.refetch("focus");
+    expect(mockTodayRefetch).toHaveBeenCalledTimes(1);
+    expect(mockPrescriptionsRefetch).toHaveBeenCalledTimes(calls);
+  });
+
   it("로딩/에러 상태를 반영하고 refetch를 병렬로 호출한다", async () => {
     mockUseDashboardTodayMedicationSchedules.mockReturnValue({
       data: undefined,

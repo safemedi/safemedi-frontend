@@ -51,7 +51,7 @@ export interface DashboardViewModel {
   readonly isError: boolean;
   readonly takingPrescriptionIds: readonly string[];
   readonly markPrescriptionAsTaken: (prescription: DashboardSchedulePrescriptionItem) => void;
-  readonly refetch: () => Promise<unknown>;
+  readonly refetch: (reason?: "focus") => Promise<unknown>;
 }
 
 function resolveScheduleTone(status: TodayMedicationScheduleStatus): DashboardScheduleTone {
@@ -245,8 +245,18 @@ export function useDashboardViewModel(): DashboardViewModel {
     }));
   }, [prescriptions]);
 
-  const refetch = async () =>
-    Promise.all([todayScheduleQuery.refetch(), prescriptionsQuery.refetch()]);
+  const refetch = async (reason?: "focus") => {
+    // 오늘 일정은 복약 시각 경계에서도 최신 상태를 유지한다.
+    const reuseList =
+      reason === "focus" &&
+      prescriptionsQuery.isSuccess &&
+      !prescriptionsQuery.isStale &&
+      new Date(prescriptionsQuery.dataUpdatedAt).toDateString() === new Date().toDateString();
+    return Promise.all([
+      todayScheduleQuery.refetch({ cancelRefetch: false }),
+      reuseList ? undefined : prescriptionsQuery.refetch({ cancelRefetch: false }),
+    ]);
+  };
 
   const markPrescriptionAsTaken = (prescription: DashboardSchedulePrescriptionItem) => {
     if (!prescription.canMarkAsTaken || pendingIds.current.has(prescription.id)) return;

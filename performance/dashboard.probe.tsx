@@ -40,9 +40,14 @@ it("신선한 캐시에서 대시보드 재조회 10회에 따른 엔드포인�
   console.log("mount", counts());
   for (let i = 0; i < 10; i++)
     await act(async () => {
-      await view.result.current.refetch();
+      await view.result.current.refetch("focus");
     });
   console.log("after 10 refetches", counts());
+  expect(counts()).toEqual([10, 0]);
+  await act(async () => {
+    await view.result.current.refetch();
+  });
+  expect(counts()).toEqual([11, 1]);
   expect(client.isFetching()).toBe(0);
   view.unmount();
   client.clear();
