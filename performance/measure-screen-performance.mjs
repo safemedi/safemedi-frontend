@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdtempSync,
@@ -35,6 +36,9 @@ function summarize(values) {
   return { median: (sorted[14] + sorted[15]) / 2, p95: sorted[28] };
 }
 try {
+  const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  const isDirty =
+    execFileSync("git", ["status", "--porcelain", "--untracked-files=normal"]).length > 0;
   const output = process.argv[2] ?? join(scratch, "android");
   if (!process.argv[2])
     run("expo", ["export", "--platform", "android", "--max-workers", "2", "--output-dir", output], {
@@ -42,6 +46,9 @@ try {
       EXPO_NO_TELEMETRY: "1",
     });
   const bundle = read(join(output, "metadata.json")).fileMetadata.android.bundle;
+  const bundleSha256 = createHash("sha256")
+    .update(readFileSync(join(output, bundle)))
+    .digest("hex");
   const metrics = {
     bundleBytes: statSync(join(output, bundle)).size,
     assetBytes: readdirSync(join(output, "assets")).reduce(
@@ -75,7 +82,10 @@ try {
     }
   }
   const report = {
-    commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+    commit,
+    isDirty,
+    bundleSha256,
+    reusedExport: Boolean(process.argv[2]),
     node: process.version,
     cpu: cpus()[0].model,
     react: read("node_modules/react/package.json").version,

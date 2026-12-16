@@ -26,6 +26,8 @@ Android production Expo export에서 Hermes 번들 9,828,011바이트, assets 4,
 
 저장소 루트에서 의존성 설치 후 `yarn perf:measure`를 실행한다. Node 24와 동일한 CPU, 같은 의존성 및 테스트 데이터를 유지하고 다른 작업을 중지한다. 매번 Android 번들을 새로 내보낸다. 이미 내보낸 결과를 사용할 때만 `node performance/measure-screen-performance.mjs <export-directory>`로 경로를 지정한다.
 
+새 측정 결과에는 실행 시작 시점의 HEAD(`commit`)와 미커밋 변경 여부(`isDirty`)를 기록한다. 스테이징된 변경과 Git이 무시하지 않는 미추적 파일도 포함한다. `bundleSha256`은 측정한 Android 번들의 SHA-256이다. `reusedExport`가 true이면 외부에서 지정한 번들을 사용하므로 현재 HEAD와 번들의 소스가 다를 수 있다. 기존 원본에서 누락된 필드는 미기록으로 해석한다.
+
 기준 원본은 baseline.json에 보존된다. latest.json은 매 실행마다 교체된다. 콘솔의 delta는 현재값에서 기준값을 뺀 값이다. 작은 차이는 동일 환경에서 여러 번 재현되는지 확인한다.
 
 각 화면의 Jest 테스트에서 기본 성공 상태로 5회 예열 후 30회 측정했다. 매회 새 트리를 마운트하고 동일한 props로 한 번 다시 렌더링한다. ms는 Node 고해상도 시계로 측정한 React Native Testing Library 호출 경과 시간이며 테스트 도구 비용을 포함한다. p95는 오름차순 29번째 값이다. samples의 mount와 update 배열은 React Profiler의 커밋별 actualDuration(ms)이다. 배열 길이가 커밋 수이며 스캔 결과 화면만 마운트 3회이고 나머지는 1회다.
