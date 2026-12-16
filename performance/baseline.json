@@ -1,0 +1,1723 @@
+{
+  "commit": "a6be41b4dc90a04f1f79a595a36cb8e27c3ded77",
+  "node": "v24.19.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "react": "19.1.0",
+  "bundle": "_expo/static/js/android/entry-b5b36ec6c6822565c7ec20c3d3ad0d3a.hbc",
+  "metrics": {
+    "bundleBytes": 9828011,
+    "assetBytes": 4370215,
+    "MedicationCalendarTab.mount.ms.median": 0.5552595,
+    "MedicationCalendarTab.mount.ms.p95": 0.803016,
+    "MedicationCalendarTab.mount.commits.median": 1,
+    "MedicationCalendarTab.mount.commits.p95": 1,
+    "MedicationCalendarTab.update.ms.median": 0.394703,
+    "MedicationCalendarTab.update.ms.p95": 0.58586,
+    "MedicationCalendarTab.update.commits.median": 1,
+    "MedicationCalendarTab.update.commits.p95": 1,
+    "MedicationManagementTab.mount.ms.median": 0.612045,
+    "MedicationManagementTab.mount.ms.p95": 0.987083,
+    "MedicationManagementTab.mount.commits.median": 1,
+    "MedicationManagementTab.mount.commits.p95": 1,
+    "MedicationManagementTab.update.ms.median": 0.47234,
+    "MedicationManagementTab.update.ms.p95": 0.661203,
+    "MedicationManagementTab.update.commits.median": 1,
+    "MedicationManagementTab.update.commits.p95": 1,
+    "PrescriptionScanResultScreen.mount.ms.median": 7.386438,
+    "PrescriptionScanResultScreen.mount.ms.p95": 23.755551,
+    "PrescriptionScanResultScreen.mount.commits.median": 3,
+    "PrescriptionScanResultScreen.mount.commits.p95": 3,
+    "PrescriptionScanResultScreen.update.ms.median": 2.0171305,
+    "PrescriptionScanResultScreen.update.ms.p95": 5.602868,
+    "PrescriptionScanResultScreen.update.commits.median": 1,
+    "PrescriptionScanResultScreen.update.commits.p95": 1,
+    "ProfileScreen.mount.ms.median": 1.9329995,
+    "ProfileScreen.mount.ms.p95": 4.310496,
+    "ProfileScreen.mount.commits.median": 1,
+    "ProfileScreen.mount.commits.p95": 1,
+    "ProfileScreen.update.ms.median": 1.5637995,
+    "ProfileScreen.update.ms.p95": 2.924804,
+    "ProfileScreen.update.commits.median": 1,
+    "ProfileScreen.update.commits.p95": 1,
+    "FamilyTodayMedicationsScreen.mount.ms.median": 3.1650549999999997,
+    "FamilyTodayMedicationsScreen.mount.ms.p95": 5.630719,
+    "FamilyTodayMedicationsScreen.mount.commits.median": 1,
+    "FamilyTodayMedicationsScreen.mount.commits.p95": 1,
+    "FamilyTodayMedicationsScreen.update.ms.median": 2.789531,
+    "FamilyTodayMedicationsScreen.update.ms.p95": 5.360584,
+    "FamilyTodayMedicationsScreen.update.commits.median": 1,
+    "FamilyTodayMedicationsScreen.update.commits.p95": 1,
+    "MedicationHistoryScreen.mount.ms.median": 1.4959675,
+    "MedicationHistoryScreen.mount.ms.p95": 2.286094,
+    "MedicationHistoryScreen.mount.commits.median": 1,
+    "MedicationHistoryScreen.mount.commits.p95": 1,
+    "MedicationHistoryScreen.update.ms.median": 1.1576089999999999,
+    "MedicationHistoryScreen.update.ms.p95": 2.880978,
+    "MedicationHistoryScreen.update.commits.median": 1,
+    "MedicationHistoryScreen.update.commits.p95": 1,
+    "LoginScreen.mount.ms.median": 0.712836,
+    "LoginScreen.mount.ms.p95": 1.094074,
+    "LoginScreen.mount.commits.median": 1,
+    "LoginScreen.mount.commits.p95": 1,
+    "LoginScreen.update.ms.median": 0.5326550000000001,
+    "LoginScreen.update.ms.p95": 0.670788,
+    "LoginScreen.update.commits.median": 1,
+    "LoginScreen.update.commits.p95": 1,
+    "DashboardScreen.mount.ms.median": 1.649643,
+    "DashboardScreen.mount.ms.p95": 2.44278,
+    "DashboardScreen.mount.commits.median": 1,
+    "DashboardScreen.mount.commits.p95": 1,
+    "DashboardScreen.update.ms.median": 1.310534,
+    "DashboardScreen.update.ms.p95": 1.76415,
+    "DashboardScreen.update.commits.median": 1,
+    "DashboardScreen.update.commits.p95": 1,
+    "NotificationsScreen.mount.ms.median": 4.1743015,
+    "NotificationsScreen.mount.ms.p95": 6.677652,
+    "NotificationsScreen.mount.commits.median": 1,
+    "NotificationsScreen.mount.commits.p95": 1,
+    "NotificationsScreen.update.ms.median": 3.3704785,
+    "NotificationsScreen.update.ms.p95": 5.694636,
+    "NotificationsScreen.update.commits.median": 1,
+    "NotificationsScreen.update.commits.p95": 1
+  },
+  "samples": {
+    "MedicationCalendarTab": [
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.517728,
+        "updateMs": 0.466731
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.786772,
+        "updateMs": 0.377427
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.596897,
+        "updateMs": 0.370196
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.621063,
+        "updateMs": 0.382354
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.644258,
+        "updateMs": 0.440762
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.640472,
+        "updateMs": 0.449416
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.567142,
+        "updateMs": 0.417257
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.51888,
+        "updateMs": 0.462465
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.490006,
+        "updateMs": 0.58586
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.5462,
+        "updateMs": 0.463907
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.803016,
+        "updateMs": 0.378709
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.520962,
+        "updateMs": 0.384809
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.132081,
+        "updateMs": 0.399681
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.467062,
+        "updateMs": 0.384898
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.502425,
+        "updateMs": 0.406681
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.560052,
+        "updateMs": 0.395514
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.484137,
+        "updateMs": 0.409736
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.531018,
+        "updateMs": 0.381794
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.587202,
+        "updateMs": 0.393892
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.523036,
+        "updateMs": 0.453241
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.550467,
+        "updateMs": 0.381283
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.47289,
+        "updateMs": 0.375204
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.693182,
+        "updateMs": 0.423256
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.489696,
+        "updateMs": 0.58606
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.547192,
+        "updateMs": 0.35321
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.670647,
+        "updateMs": 0.361594
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.533242,
+        "updateMs": 0.387672
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.578258,
+        "updateMs": 0.436937
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.560602,
+        "updateMs": 0.332299
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.599561,
+        "updateMs": 0.325038
+      }
+    ],
+    "MedicationManagementTab": [
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.73931,
+        "updateMs": 0.579731
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.577097,
+        "updateMs": 0.456696
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.71195,
+        "updateMs": 0.436225
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.772911,
+        "updateMs": 0.463446
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.7125,
+        "updateMs": 0.570468
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.705931,
+        "updateMs": 0.557968
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.565629,
+        "updateMs": 0.45862
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.605189,
+        "updateMs": 0.436376
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.573532,
+        "updateMs": 0.46597
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.574332,
+        "updateMs": 0.418159
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.540903,
+        "updateMs": 0.402615
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.531639,
+        "updateMs": 0.470387
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.571328,
+        "updateMs": 0.435625
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.652871,
+        "updateMs": 0.435455
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.550167,
+        "updateMs": 0.474293
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.755455,
+        "updateMs": 0.551538
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.787924,
+        "updateMs": 0.493181
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 0.987083,
+        "updateMs": 0.611519
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.609967,
+        "updateMs": 0.478729
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.667032,
+        "updateMs": 0.553441
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 1.120624,
+        "updateMs": 0.491047
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.575204,
+        "updateMs": 0.661203
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 0.614123,
+        "updateMs": 0.685469
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.704839,
+        "updateMs": 0.567513
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.643277,
+        "updateMs": 0.518619
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.631289,
+        "updateMs": 0.39949
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.598969,
+        "updateMs": 0.521935
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.566672,
+        "updateMs": 0.434483
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.550457,
+        "updateMs": 0.454693
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.510917,
+        "updateMs": 0.426321
+      }
+    ],
+    "PrescriptionScanResultScreen": [
+      {
+        "mount": [5, 6, 1],
+        "update": [3],
+        "mountMs": 13.269326,
+        "updateMs": 3.90052
+      },
+      {
+        "mount": [5, 9, 5],
+        "update": [11],
+        "mountMs": 23.755551,
+        "updateMs": 12.827453
+      },
+      {
+        "mount": [8, 6, 1],
+        "update": [3],
+        "mountMs": 17.430588,
+        "updateMs": 3.811847
+      },
+      {
+        "mount": [4, 6, 1],
+        "update": [3],
+        "mountMs": 12.846791,
+        "updateMs": 4.566832
+      },
+      {
+        "mount": [6, 6, 1],
+        "update": [4],
+        "mountMs": 14.48405,
+        "updateMs": 4.700082
+      },
+      {
+        "mount": [5, 6, 1],
+        "update": [4],
+        "mountMs": 13.219101,
+        "updateMs": 4.685029
+      },
+      {
+        "mount": [22, 7, 0],
+        "update": [4],
+        "mountMs": 31.925581,
+        "updateMs": 4.442554
+      },
+      {
+        "mount": [6, 5, 1],
+        "update": [4],
+        "mountMs": 13.243768,
+        "updateMs": 5.602868
+      },
+      {
+        "mount": [6, 6, 2],
+        "update": [4],
+        "mountMs": 15.181779,
+        "updateMs": 5.244099
+      },
+      {
+        "mount": [5, 6, 1],
+        "update": [5],
+        "mountMs": 15.238876,
+        "updateMs": 4.489014
+      },
+      {
+        "mount": [5, 2, 1],
+        "update": [1],
+        "mountMs": 8.815935,
+        "updateMs": 1.67758
+      },
+      {
+        "mount": [2, 2, 0],
+        "update": [2],
+        "mountMs": 5.714356,
+        "updateMs": 1.679763
+      },
+      {
+        "mount": [4, 2, 1],
+        "update": [1],
+        "mountMs": 7.252797,
+        "updateMs": 1.846745
+      },
+      {
+        "mount": [2, 2, 0],
+        "update": [1],
+        "mountMs": 6.010379,
+        "updateMs": 2.098483
+      },
+      {
+        "mount": [2, 2, 0],
+        "update": [2],
+        "mountMs": 6.038872,
+        "updateMs": 2.408639
+      },
+      {
+        "mount": [3, 2, 1],
+        "update": [2],
+        "mountMs": 8.111377,
+        "updateMs": 1.654225
+      },
+      {
+        "mount": [2, 5, 1],
+        "update": [2],
+        "mountMs": 7.918227,
+        "updateMs": 2.159975
+      },
+      {
+        "mount": [3, 2, 0],
+        "update": [2],
+        "mountMs": 6.137561,
+        "updateMs": 1.935778
+      },
+      {
+        "mount": [2, 2, 0],
+        "update": [2],
+        "mountMs": 6.089609,
+        "updateMs": 2.534107
+      },
+      {
+        "mount": [4, 3, 1],
+        "update": [1],
+        "mountMs": 7.520079,
+        "updateMs": 1.472152
+      },
+      {
+        "mount": [1, 0, 0],
+        "update": [1],
+        "mountMs": 4.775354,
+        "updateMs": 1.566344
+      },
+      {
+        "mount": [2, 0, 1],
+        "update": [1],
+        "mountMs": 4.711668,
+        "updateMs": 1.558141
+      },
+      {
+        "mount": [1, 2, 0],
+        "update": [1],
+        "mountMs": 4.735555,
+        "updateMs": 1.35171
+      },
+      {
+        "mount": [2, 2, 0],
+        "update": [1],
+        "mountMs": 4.758409,
+        "updateMs": 1.725292
+      },
+      {
+        "mount": [3, 1, 1],
+        "update": [1],
+        "mountMs": 5.565452,
+        "updateMs": 1.355627
+      },
+      {
+        "mount": [2, 1, 1],
+        "update": [2],
+        "mountMs": 4.453431,
+        "updateMs": 2.193065
+      },
+      {
+        "mount": [2, 1, 0],
+        "update": [2],
+        "mountMs": 4.736636,
+        "updateMs": 1.886834
+      },
+      {
+        "mount": [15, 1, 1],
+        "update": [0],
+        "mountMs": 19.869023,
+        "updateMs": 1.308005
+      },
+      {
+        "mount": [3, 2, 0],
+        "update": [2],
+        "mountMs": 5.189007,
+        "updateMs": 1.591601
+      },
+      {
+        "mount": [2, 1, 0],
+        "update": [2],
+        "mountMs": 4.939811,
+        "updateMs": 1.467856
+      }
+    ],
+    "ProfileScreen": [
+      {
+        "mount": [2],
+        "update": [6],
+        "mountMs": 2.356681,
+        "updateMs": 6.211963
+      },
+      {
+        "mount": [3],
+        "update": [2],
+        "mountMs": 2.857493,
+        "updateMs": 2.117331
+      },
+      {
+        "mount": [3],
+        "update": [2],
+        "mountMs": 2.679105,
+        "updateMs": 2.033065
+      },
+      {
+        "mount": [3],
+        "update": [1],
+        "mountMs": 3.031034,
+        "updateMs": 2.036229
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.470381,
+        "updateMs": 1.918984
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.386706,
+        "updateMs": 1.762988
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 2.153666,
+        "updateMs": 1.576789
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 1.888358,
+        "updateMs": 1.844751
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.791071,
+        "updateMs": 1.18519
+      },
+      {
+        "mount": [3],
+        "update": [1],
+        "mountMs": 2.330151,
+        "updateMs": 1.354495
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 1.977641,
+        "updateMs": 1.638212
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 2.694458,
+        "updateMs": 1.236548
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.190751,
+        "updateMs": 1.707095
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.517823,
+        "updateMs": 1.55745
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.851481,
+        "updateMs": 1.148285
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.340594,
+        "updateMs": 1.570149
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.748467,
+        "updateMs": 1.312912
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 12.267121,
+        "updateMs": 1.807796
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 2.318534,
+        "updateMs": 1.320374
+      },
+      {
+        "mount": [1],
+        "update": [2],
+        "mountMs": 1.149437,
+        "updateMs": 1.632442
+      },
+      {
+        "mount": [1],
+        "update": [2],
+        "mountMs": 1.29101,
+        "updateMs": 1.349026
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.802949,
+        "updateMs": 0.995175
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.14442,
+        "updateMs": 1.069947
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.637991,
+        "updateMs": 1.434275
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.246373,
+        "updateMs": 0.975716
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.871462,
+        "updateMs": 1.204259
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.187554,
+        "updateMs": 1.212422
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 1.471611,
+        "updateMs": 0.933162
+      },
+      {
+        "mount": [4],
+        "update": [2],
+        "mountMs": 4.310496,
+        "updateMs": 1.992003
+      },
+      {
+        "mount": [1],
+        "update": [3],
+        "mountMs": 1.258771,
+        "updateMs": 2.924804
+      }
+    ],
+    "FamilyTodayMedicationsScreen": [
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.985037,
+        "updateMs": 2.80204
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 3.345095,
+        "updateMs": 3.016772
+      },
+      {
+        "mount": [3],
+        "update": [2],
+        "mountMs": 3.646058,
+        "updateMs": 2.794168
+      },
+      {
+        "mount": [3],
+        "update": [2],
+        "mountMs": 8.365968,
+        "updateMs": 2.807558
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.312697,
+        "updateMs": 2.951434
+      },
+      {
+        "mount": [2],
+        "update": [3],
+        "mountMs": 2.905295,
+        "updateMs": 2.631484
+      },
+      {
+        "mount": [3],
+        "update": [2],
+        "mountMs": 3.005695,
+        "updateMs": 2.405193
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 2.830172,
+        "updateMs": 2.591013
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.952346,
+        "updateMs": 2.479906
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 2.885816,
+        "updateMs": 3.16206
+      },
+      {
+        "mount": [1],
+        "update": [3],
+        "mountMs": 2.821228,
+        "updateMs": 2.433246
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.772385,
+        "updateMs": 2.390982
+      },
+      {
+        "mount": [3],
+        "update": [2],
+        "mountMs": 2.797643,
+        "updateMs": 2.401118
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 2.803122,
+        "updateMs": 2.43642
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.821359,
+        "updateMs": 2.487277
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.797113,
+        "updateMs": 2.389991
+      },
+      {
+        "mount": [3],
+        "update": [1],
+        "mountMs": 2.818265,
+        "updateMs": 2.928019
+      },
+      {
+        "mount": [3],
+        "update": [6],
+        "mountMs": 3.388059,
+        "updateMs": 5.360584
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.180098,
+        "updateMs": 2.701879
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.093277,
+        "updateMs": 2.665254
+      },
+      {
+        "mount": [3],
+        "update": [56],
+        "mountMs": 3.622512,
+        "updateMs": 57.818435
+      },
+      {
+        "mount": [5],
+        "update": [3],
+        "mountMs": 5.630719,
+        "updateMs": 4.005368
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 4.437047,
+        "updateMs": 3.310764
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.467429,
+        "updateMs": 2.780477
+      },
+      {
+        "mount": [3],
+        "update": [4],
+        "mountMs": 3.501891,
+        "updateMs": 3.460169
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 4.344547,
+        "updateMs": 2.743121
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.276863,
+        "updateMs": 3.26184
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.069632,
+        "updateMs": 3.119066
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.150012,
+        "updateMs": 2.784894
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.28859,
+        "updateMs": 3.126617
+      }
+    ],
+    "MedicationHistoryScreen": [
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.288286,
+        "updateMs": 1.121525
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.242787,
+        "updateMs": 0.934414
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.608116,
+        "updateMs": 0.928344
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.532272,
+        "updateMs": 1.081124
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.187954,
+        "updateMs": 1.121115
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.421475,
+        "updateMs": 1.45073
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.518331,
+        "updateMs": 0.890498
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.451611,
+        "updateMs": 0.903617
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.22447,
+        "updateMs": 1.112891
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.24446,
+        "updateMs": 1.139662
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.243869,
+        "updateMs": 0.878089
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.879003,
+        "updateMs": 1.183718
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.446123,
+        "updateMs": 0.781124
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.573434,
+        "updateMs": 1.011831
+      },
+      {
+        "mount": [2],
+        "update": [0],
+        "mountMs": 1.239412,
+        "updateMs": 0.764759
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 1.130599,
+        "updateMs": 0.663847
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.440795,
+        "updateMs": 0.911008
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.410279,
+        "updateMs": 1.333794
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.328277,
+        "updateMs": 1.666945
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 2.280506,
+        "updateMs": 1.479453
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.78371,
+        "updateMs": 1.965653
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.978603,
+        "updateMs": 1.27175
+      },
+      {
+        "mount": [1],
+        "update": [2],
+        "mountMs": 1.722728,
+        "updateMs": 2.880978
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.991412,
+        "updateMs": 1.723739
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 2.286094,
+        "updateMs": 1.842759
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 2.266775,
+        "updateMs": 1.37791
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 2.045803,
+        "updateMs": 1.256158
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.785183,
+        "updateMs": 1.372502
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.473604,
+        "updateMs": 1.175556
+      },
+      {
+        "mount": [1],
+        "update": [7],
+        "mountMs": 1.235697,
+        "updateMs": 7.383232
+      }
+    ],
+    "LoginScreen": [
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.734583,
+        "updateMs": 0.567473
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.613261,
+        "updateMs": 0.509976
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.701715,
+        "updateMs": 0.500211
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.739882,
+        "updateMs": 0.575304
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.815836,
+        "updateMs": 0.615765
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.094074,
+        "updateMs": 0.62543
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.888706,
+        "updateMs": 0.549725
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.738079,
+        "updateMs": 0.530707
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.551639,
+        "updateMs": 0.534603
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.549515,
+        "updateMs": 0.497387
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 1.152952,
+        "updateMs": 0.509215
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.635846,
+        "updateMs": 0.505699
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.542956,
+        "updateMs": 0.557928
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.603056,
+        "updateMs": 0.550857
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.644868,
+        "updateMs": 0.447182
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 0.891059,
+        "updateMs": 0.543857
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.755395,
+        "updateMs": 0.599421
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.728745,
+        "updateMs": 0.718079
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.60577,
+        "updateMs": 0.661324
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.750718,
+        "updateMs": 0.448564
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.669696,
+        "updateMs": 0.670788
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.723957,
+        "updateMs": 0.524438
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.777668,
+        "updateMs": 0.437317
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.701484,
+        "updateMs": 0.602775
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.692431,
+        "updateMs": 0.523156
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.754643,
+        "updateMs": 0.471058
+      },
+      {
+        "mount": [0],
+        "update": [0],
+        "mountMs": 0.623476,
+        "updateMs": 0.471198
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.727132,
+        "updateMs": 0.500622
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 0.67901,
+        "updateMs": 0.408814
+      },
+      {
+        "mount": [0],
+        "update": [1],
+        "mountMs": 0.570216,
+        "updateMs": 0.559641
+      }
+    ],
+    "DashboardScreen": [
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 2.44278,
+        "updateMs": 1.519062
+      },
+      {
+        "mount": [2],
+        "update": [2],
+        "mountMs": 1.724401,
+        "updateMs": 1.76415
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.736329,
+        "updateMs": 1.31803
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.720154,
+        "updateMs": 1.442187
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.814206,
+        "updateMs": 1.472101
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.381866,
+        "updateMs": 1.241836
+      },
+      {
+        "mount": [1],
+        "update": [2],
+        "mountMs": 1.808247,
+        "updateMs": 1.361586
+      },
+      {
+        "mount": [1],
+        "update": [2],
+        "mountMs": 1.456909,
+        "updateMs": 1.479723
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.783099,
+        "updateMs": 1.545261
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.626954,
+        "updateMs": 1.492352
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.200694,
+        "updateMs": 1.326182
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.459192,
+        "updateMs": 1.17808
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.300934,
+        "updateMs": 1.017129
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.979685,
+        "updateMs": 1.066813
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.609257,
+        "updateMs": 1.556739
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 2.177892,
+        "updateMs": 1.622437
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.95006,
+        "updateMs": 1.087884
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.127063,
+        "updateMs": 1.162486
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.320875,
+        "updateMs": 1.370208
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.965683,
+        "updateMs": 1.983921
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.428386,
+        "updateMs": 1.303038
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.828547,
+        "updateMs": 1.166953
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.223208,
+        "updateMs": 1.159452
+      },
+      {
+        "mount": [7],
+        "update": [2],
+        "mountMs": 7.251254,
+        "updateMs": 1.474736
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.815047,
+        "updateMs": 1.298021
+      },
+      {
+        "mount": [1],
+        "update": [0],
+        "mountMs": 1.313133,
+        "updateMs": 0.899442
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.585001,
+        "updateMs": 0.970258
+      },
+      {
+        "mount": [2],
+        "update": [1],
+        "mountMs": 1.672332,
+        "updateMs": 1.086442
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 0.964849,
+        "updateMs": 0.864839
+      },
+      {
+        "mount": [1],
+        "update": [1],
+        "mountMs": 1.126482,
+        "updateMs": 0.79214
+      }
+    ],
+    "NotificationsScreen": [
+      {
+        "mount": [4],
+        "update": [4],
+        "mountMs": 4.234262,
+        "updateMs": 3.625296
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 4.029434,
+        "updateMs": 2.933277
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.477385,
+        "updateMs": 2.863902
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 4.021541,
+        "updateMs": 3.076022
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.841792,
+        "updateMs": 3.50105
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 3.743273,
+        "updateMs": 3.136873
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 4.045838,
+        "updateMs": 3.065155
+      },
+      {
+        "mount": [5],
+        "update": [3],
+        "mountMs": 4.529695,
+        "updateMs": 3.12826
+      },
+      {
+        "mount": [4],
+        "update": [4],
+        "mountMs": 4.011697,
+        "updateMs": 3.495762
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 4.114341,
+        "updateMs": 2.985455
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 3.841962,
+        "updateMs": 3.05527
+      },
+      {
+        "mount": [2],
+        "update": [3],
+        "mountMs": 3.603394,
+        "updateMs": 3.110523
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 3.810355,
+        "updateMs": 3.323152
+      },
+      {
+        "mount": [4],
+        "update": [4],
+        "mountMs": 5.153473,
+        "updateMs": 3.417805
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 3.93365,
+        "updateMs": 3.073217
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 3.676764,
+        "updateMs": 2.883242
+      },
+      {
+        "mount": [5],
+        "update": [5],
+        "mountMs": 5.410148,
+        "updateMs": 5.694636
+      },
+      {
+        "mount": [5],
+        "update": [5],
+        "mountMs": 6.073174,
+        "updateMs": 4.860503
+      },
+      {
+        "mount": [5],
+        "update": [5],
+        "mountMs": 6.189639,
+        "updateMs": 5.381075
+      },
+      {
+        "mount": [6],
+        "update": [6],
+        "mountMs": 6.205412,
+        "updateMs": 5.615257
+      },
+      {
+        "mount": [6],
+        "update": [4],
+        "mountMs": 6.470782,
+        "updateMs": 4.816185
+      },
+      {
+        "mount": [5],
+        "update": [4],
+        "mountMs": 5.755056,
+        "updateMs": 4.91854
+      },
+      {
+        "mount": [5],
+        "update": [5],
+        "mountMs": 11.78814,
+        "updateMs": 5.414044
+      },
+      {
+        "mount": [6],
+        "update": [5],
+        "mountMs": 6.677652,
+        "updateMs": 5.627656
+      },
+      {
+        "mount": [4],
+        "update": [2],
+        "mountMs": 4.788214,
+        "updateMs": 2.974548
+      },
+      {
+        "mount": [3],
+        "update": [3],
+        "mountMs": 3.776353,
+        "updateMs": 3.18166
+      },
+      {
+        "mount": [3],
+        "update": [4],
+        "mountMs": 3.703444,
+        "updateMs": 4.523556
+      },
+      {
+        "mount": [4],
+        "update": [18],
+        "mountMs": 4.30059,
+        "updateMs": 17.492927
+      },
+      {
+        "mount": [6],
+        "update": [4],
+        "mountMs": 5.878207,
+        "updateMs": 4.78557
+      },
+      {
+        "mount": [4],
+        "update": [3],
+        "mountMs": 4.990202,
+        "updateMs": 2.987047
+      }
+    ]
+  }
+}
