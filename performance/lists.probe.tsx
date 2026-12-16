@@ -65,5 +65,11 @@ it("알림 20건 중 헤더 숫자 변경 시 카드 호출을 센다", () => {
   mockNotifications.unreadCount--;
   view.rerender(<NotificationsScreen />);
   expect(initial).toBeGreaterThan(0);
+  expect(mockCard.mock.calls.length - initial).toBe(0);
   console.log("notifications mount/update", initial, mockCard.mock.calls.length - initial);
+  mockNotifications.items = mockNotifications.items.map((item, index) =>
+    index === 0 ? { ...item, isRead: true } : item,
+  );
+  view.rerender(<NotificationsScreen />);
+  expect(mockCard.mock.calls.length - initial).toBe(1);
 });

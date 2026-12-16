@@ -1,24 +1,39 @@
+import { memo, useCallback } from "react";
 import { FlatList, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text, YStack } from "tamagui";
-
 import type { NotificationItem } from "@/api/types";
 import { PillButton } from "@/components/ui/PillButton";
 import { ScreenLoadingView } from "@/components/ui/ScreenLoadingView";
 import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { palette } from "@/constants/design-tokens";
 import { useScreenBottomPadding } from "@/hooks/useScreenBottomPadding";
+import { formatNotificationRelativeTime } from "@/utils/format-relative-time";
 import { NotificationCard } from "./components/NotificationCard";
 import { NotificationHeader } from "./components/NotificationHeader";
 import { useNotificationsViewModel } from "./useNotificationsViewModel";
+
+const MemoCard = memo(NotificationCard);
+const keyExtractor = (item: NotificationItem) => String(item.notificationId);
+function Separator() {
+  return <YStack height={10} />;
+}
 
 export function NotificationsScreen() {
   const insets = useSafeAreaInsets();
   const bottomPadding = useScreenBottomPadding(24);
   const viewModel = useNotificationsViewModel();
 
-  const renderItem = ({ item }: { item: NotificationItem }) => (
-    <NotificationCard item={item} onPress={viewModel.handlePressNotification} />
+  const { handlePressNotification } = viewModel;
+  const renderItem = useCallback(
+    ({ item }: { item: NotificationItem }) => (
+      <MemoCard
+        item={item}
+        onPress={handlePressNotification}
+        timeLabel={formatNotificationRelativeTime(item.createdAt)}
+      />
+    ),
+    [handlePressNotification],
   );
 
   if (viewModel.isLoading) {
@@ -34,8 +49,8 @@ export function NotificationsScreen() {
         styles.content,
         { paddingTop: insets.top + 14, paddingBottom: bottomPadding },
       ]}
-      data={[...viewModel.items]}
-      keyExtractor={(item) => String(item.notificationId)}
+      data={viewModel.items}
+      keyExtractor={keyExtractor}
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
         <YStack gap={14} style={styles.headerSection}>
@@ -57,7 +72,7 @@ export function NotificationsScreen() {
         </YStack>
       }
       renderItem={renderItem}
-      ItemSeparatorComponent={() => <YStack height={10} />}
+      ItemSeparatorComponent={Separator}
       ListEmptyComponent={
         !viewModel.isLoading && !viewModel.isError ? (
           <SurfaceCard style={styles.emptyCard}>
