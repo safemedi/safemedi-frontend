@@ -37,7 +37,7 @@ interface PendingPrescriptionTitle {
 export function useMedicationManagementViewModel(): MedicationManagementViewModel {
   const prescriptionsQuery = usePrescriptionsQuery();
   const updatePrescriptionMutation = useUpdatePrescriptionMutation();
-  const deletePrescriptionMutation = useDeletePrescriptionMutation();
+  const { mutate: deletePrescription, isPending: isDeleting } = useDeletePrescriptionMutation();
 
   const [collapsedPrescriptionIds, setCollapsedPrescriptionIds] = useState<ReadonlySet<number>>(
     () => new Set<number>(),
@@ -310,7 +310,7 @@ export function useMedicationManagementViewModel(): MedicationManagementViewMode
           text: "삭제",
           style: "destructive",
           onPress: () => {
-            deletePrescriptionMutation.mutate(prescriptionId, {
+            deletePrescription(prescriptionId, {
               onError: async (error) => {
                 const message = await getApiErrorMessage(
                   error,
@@ -324,7 +324,7 @@ export function useMedicationManagementViewModel(): MedicationManagementViewMode
       ]);
     },
     [
-      deletePrescriptionMutation,
+      deletePrescription,
       editingMedicationKey,
       editingPrescriptionId,
       handleCancelEditMedication,
@@ -345,7 +345,7 @@ export function useMedicationManagementViewModel(): MedicationManagementViewMode
     isSaveEditEnabled,
     isLoading: prescriptionsQuery.isLoading,
     isError: prescriptionsQuery.isError,
-    isMutating: updatePrescriptionMutation.isPending || deletePrescriptionMutation.isPending,
+    isMutating: updatePrescriptionMutation.isPending || isDeleting,
     refetch: () => prescriptionsQuery.refetch(),
     togglePrescriptionExpanded: handleTogglePrescriptionExpanded,
     startEditPrescriptionTitle: handleStartEditPrescriptionTitle,

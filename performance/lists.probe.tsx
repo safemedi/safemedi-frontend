@@ -56,6 +56,7 @@ it("처방전 50건 중 제목 초안 한 글자 변경 시 카드 호출을 센
   mockManagement.prescriptionTitleDraft = "약";
   view.rerender(<MedicationManagementTab />);
   expect(initial).toBeGreaterThan(0);
+  expect(mockGroup.mock.calls.length - initial).toBe(1);
   console.log("management mount/update", initial, mockGroup.mock.calls.length - initial);
 });
 it("알림 20건 중 헤더 숫자 변경 시 카드 호출을 센다", () => {
