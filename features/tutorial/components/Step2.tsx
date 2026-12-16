@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
 import { ScrollView } from "react-native";
