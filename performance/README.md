@@ -24,7 +24,7 @@ Android production Expo export에서 Hermes 번들 9,828,011바이트, assets 4,
 
 ## 재측정
 
-저장소 루트에서 의존성 설치 후 `yarn perf:measure`를 실행한다. Node 24와 동일한 CPU, 같은 의존성 및 테스트 데이터를 유지하고 다른 작업을 중지한다. 매번 Android 번들을 새로 내보낸다. 이미 내보낸 결과를 사용할 때만 `node performance/measure.mjs <export-directory>`로 경로를 지정한다.
+저장소 루트에서 의존성 설치 후 `yarn perf:measure`를 실행한다. Node 24와 동일한 CPU, 같은 의존성 및 테스트 데이터를 유지하고 다른 작업을 중지한다. 매번 Android 번들을 새로 내보낸다. 이미 내보낸 결과를 사용할 때만 `node performance/measure-screen-performance.mjs <export-directory>`로 경로를 지정한다.
 
 기준 원본은 baseline.json에 보존된다. latest.json은 매 실행마다 교체된다. 콘솔의 delta는 현재값에서 기준값을 뺀 값이다. 작은 차이는 동일 환경에서 여러 번 재현되는지 확인한다.
 
@@ -34,7 +34,7 @@ Android production Expo export에서 Hermes 번들 9,828,011바이트, assets 4,
 
 ## Android 기기 측정
 
-전용 테스트 기기에 com.safemedi 릴리스 빌드를 설치하고 USB 디버깅을 연결한 뒤 루트에서 `bash performance/android.sh`를 실행한다. 앱을 강제 종료하고 재실행하는 작업이 5회 진행되므로 미저장 작업을 먼저 마친다. 앱 데이터와 캐시는 유지한다.
+전용 테스트 기기에 com.safemedi 릴리스 빌드를 설치하고 USB 디버깅을 연결한 뒤 루트에서 `bash performance/measure-android-device.sh`를 실행한다. 앱을 강제 종료하고 재실행하는 작업이 5회 진행되므로 미저장 작업을 먼저 마친다. 앱 데이터와 캐시는 유지한다.
 
 - start 파일의 TotalTime은 Android가 보고한 시작 시간이다. 데이터 로딩 완료는 포함되지 않을 수 있다.
 - 안내에 따라 동일한 알림 데이터로 대시보드와 알림을 10회 왕복한다. frames 파일에서 지연 프레임 비율과 p95를 확인한다.

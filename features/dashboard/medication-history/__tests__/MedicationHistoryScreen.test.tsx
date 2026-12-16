@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { router } from "expo-router";
-import { profileScreen } from "@/tests/profileScreen";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 import { MedicationHistoryScreen } from "../MedicationHistoryScreen";
 import type { MedicationHistoryViewModel } from "../types";
 
@@ -148,7 +148,7 @@ function createViewModel(
 }
 
 describe("MedicationHistoryScreen", () => {
-  profileScreen("MedicationHistoryScreen", MedicationHistoryScreen);
+  measureScreenRender("MedicationHistoryScreen", MedicationHistoryScreen);
   const mockRouterBack = router.back as jest.MockedFunction<typeof router.back>;
 
   beforeEach(() => {

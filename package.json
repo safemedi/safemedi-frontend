@@ -3,7 +3,7 @@
   "main": "expo-router/entry",
   "version": "1.6.0",
   "scripts": {
-    "perf:measure": "node performance/measure.mjs",
+    "perf:measure": "node performance/measure-screen-performance.mjs",
     "perf:diagnose": "jest --runInBand --testMatch \"**/performance/*.probe.tsx\"",
     "start": "expo start",
     "android": "expo run:android",

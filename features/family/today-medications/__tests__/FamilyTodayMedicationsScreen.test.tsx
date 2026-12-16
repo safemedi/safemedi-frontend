@@ -2,7 +2,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { useFamilyTodayMedicationSchedules } from "@/api/queries/dashboard";
 import { FamilyTodayMedicationsScreen } from "@/features/family/today-medications/FamilyTodayMedicationsScreen";
-import { profileScreen } from "@/tests/profileScreen";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 
 const mockRefetch = jest.fn();
 let mockFamilyId: string | string[] | undefined = "12";
@@ -42,7 +42,7 @@ function setQuery(overrides: Record<string, unknown> = {}) {
   } as unknown as ReturnType<typeof useFamilyTodayMedicationSchedules>);
 }
 describe("가족 오늘 복약 화면", () => {
-  profileScreen("FamilyTodayMedicationsScreen", FamilyTodayMedicationsScreen);
+  measureScreenRender("FamilyTodayMedicationsScreen", FamilyTodayMedicationsScreen);
   beforeEach(() => {
     jest.clearAllMocks();
     mockFamilyId = "12";

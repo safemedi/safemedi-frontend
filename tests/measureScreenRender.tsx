@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { render } from "@testing-library/react-native";
 import { type ComponentType, Profiler } from "react";
 
-export function profileScreen(name: string, Screen: ComponentType, prepare?: () => void) {
+export function measureScreenRender(name: string, Screen: ComponentType, prepare?: () => void) {
   const dir = process.env.SCREEN_PROFILE_DIR;
   if (!dir) return;
   it("화면 마운트와 부모 갱신 비용을 측정한다", () => {

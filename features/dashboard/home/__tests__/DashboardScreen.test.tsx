@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { router } from "expo-router";
-import { profileScreen } from "@/tests/profileScreen";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 import { DashboardScreen } from "../DashboardScreen";
 import type { DashboardViewModel } from "../useDashboardViewModel";
 
@@ -214,7 +214,7 @@ function createViewModel(overrides?: Partial<DashboardViewModel>): DashboardView
 }
 
 describe("DashboardScreen 통합 테스트", () => {
-  profileScreen("DashboardScreen", DashboardScreen);
+  measureScreenRender("DashboardScreen", DashboardScreen);
   const mockRouterPush = router.push as jest.MockedFunction<typeof router.push>;
 
   beforeEach(() => {

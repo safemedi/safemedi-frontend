@@ -1,6 +1,6 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { Alert } from "react-native";
-import { profileScreen } from "@/tests/profileScreen";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 import { usePrescriptionDraftStore } from "../../prescription-scan/usePrescriptionDraftStore";
 import { PrescriptionScanResultScreen } from "../PrescriptionScanResultScreen";
 
@@ -67,7 +67,7 @@ jest.mock("@/api/error", () => ({
 }));
 
 describe("PrescriptionScanResultScreen", () => {
-  profileScreen("PrescriptionScanResultScreen", PrescriptionScanResultScreen, prepareResult);
+  measureScreenRender("PrescriptionScanResultScreen", PrescriptionScanResultScreen, prepareResult);
   beforeEach(() => {
     jest.clearAllMocks();
     usePrescriptionDraftStore.setState({ result: null });

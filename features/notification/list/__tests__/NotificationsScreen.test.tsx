@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
-import { profileScreen } from "@/tests/profileScreen";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 
 import { NotificationsScreen } from "../NotificationsScreen";
 
@@ -77,7 +77,7 @@ jest.mock("@/components/ui/SurfaceCard", () => {
 });
 
 describe("NotificationsScreen", () => {
-  profileScreen("NotificationsScreen", NotificationsScreen);
+  measureScreenRender("NotificationsScreen", NotificationsScreen);
   beforeEach(() => {
     jest.clearAllMocks();
   });

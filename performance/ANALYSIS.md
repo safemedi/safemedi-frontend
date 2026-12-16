@@ -1,6 +1,6 @@
 # Phase 2 · 병목 후보와 검증 순서
 
-앱 코드 a6be41b에 최적화를 적용하기 전의 기록이다. 저장소 루트에서 `yarn perf:diagnose`로 [쿼리 실험](dashboard.probe.tsx)과 [목록 실험](lists.probe.tsx)을 재현한다. 전자는 실제 TanStack Query 및 앱 훅에 모의 엔드포인트를 연결했고, 후자는 화면의 카드 컴포넌트를 호출 카운터로 대체했다. 횟수는 해당 입력에서 관찰한 값이다. 실제 기기 지연이나 절감 가능한 시간은 아직 알 수 없다.
+앱 코드 a6be41b에 최적화를 적용하기 전의 기록이다. 저장소 루트에서 `yarn perf:diagnose`로 [쿼리 실험](dashboard-refetch.probe.tsx)과 [목록 실험](list-card-renders.probe.tsx)을 재현한다. 전자는 실제 TanStack Query 및 앱 훅에 모의 엔드포인트를 연결했고, 후자는 화면의 카드 컴포넌트를 호출 카운터로 대체했다. 횟수는 해당 입력에서 관찰한 값이다. 실제 기기 지연이나 절감 가능한 시간은 아직 알 수 없다.
 
 ## 1. 대시보드 재진입과 데이터 최신성
 
