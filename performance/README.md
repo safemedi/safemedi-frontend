@@ -1,5 +1,6 @@
 # SafeMedi 성능 측정 · Phase 1
 
+[PERF-001~005 개선 결과와 검증 기록](RESULTS.md)
 
 최신 dev 확인 시점의 앱 코드 `a6be41b` 기준이다. [Phase 2 분석과 우선순위](ANALYSIS.md) · [시나리오별 측정 범위](SCENARIOS.md) · [원본 270쌍](baseline.json) · [이전 예비 측정](preview-76a0445.json)
 
