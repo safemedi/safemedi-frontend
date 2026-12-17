@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/react-native";
 import ky, { HTTPError, type KyInstance, TimeoutError } from "ky";
 import { mockRegistry, resolveFetchImplementation } from "@/api/mock";
 import { apiPaths } from "@/api/paths";
+import { sanitizeUrlForLog } from "@/api/safe-path";
 import { refreshAccessToken } from "@/api/token-refresh";
 import { apiConfig } from "@/constants/api-config";
 import { useSessionStore } from "@/stores/sessionStore";
@@ -118,26 +119,6 @@ function logApiDev(message: string, ...details: unknown[]): void {
     return;
   }
   console.log(message, ...details);
-}
-
-function isSafeUrlSegment(segment: string): boolean {
-  return segment === "" || /^[a-z-]+$/.test(segment) || /^v\d+$/.test(segment);
-}
-
-// URL path 파라미터(초대 토큰 등)와 query string(검색어 등)이 그대로 노출되지 않도록,
-// 알려진 정적 라우트 세그먼트만 남기고 나머지는 redact한다. query string은 통째로 제거한다.
-// Sentry의 자동 breadcrumb(app/_layout.tsx의 beforeBreadcrumb)에도 재사용하므로 export한다.
-export function sanitizeUrlForLog(rawUrl: string): string {
-  try {
-    const url = new URL(rawUrl);
-    const sanitizedPath = url.pathname
-      .split("/")
-      .map((segment) => (isSafeUrlSegment(segment) ? segment : "[redacted]"))
-      .join("/");
-    return `${url.origin}${sanitizedPath}`;
-  } catch {
-    return "[invalid-url]";
-  }
 }
 
 function captureServerError(error: HTTPError): void {

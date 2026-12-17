@@ -1,38 +1,41 @@
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import * as Sentry from "@sentry/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { applicationId, nativeApplicationVersion, nativeBuildVersion } from "expo-application";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { Platform } from "react-native";
 import "react-native-reanimated";
 import { TamaguiProvider } from "tamagui";
-
-import { sanitizeUrlForLog } from "@/api/client";
 import { queryClient } from "@/api/query-client";
 import { ProfileSync } from "@/components/ProfileSync";
 import { PushNotificationSync } from "@/components/PushNotificationSync";
 import { palette } from "@/constants/design-tokens";
+import { sentryPrivacy } from "@/utils/sentry-privacy";
 import { tamaguiConfig } from "../tamagui.config";
 
 const sentryEnvironment =
   process.env.EXPO_PUBLIC_APP_ENV ?? (__DEV__ ? "development" : "production");
 
+const isSentryEnabled = sentryEnvironment === "preview" || sentryEnvironment === "production";
+const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
+
 Sentry.init({
-  dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+  release:
+    applicationId && nativeApplicationVersion && nativeBuildVersion
+      ? `${applicationId}@${nativeApplicationVersion}+${nativeBuildVersion}`
+      : undefined,
+  dist: nativeBuildVersion ?? undefined,
+  dsn,
   environment: sentryEnvironment,
-  enabled: sentryEnvironment === "preview" || sentryEnvironment === "production",
+  enabled: isSentryEnabled,
+  enableNative:
+    Platform.OS !== "web" && isSentryEnabled && !!process.env.EXPO_PUBLIC_APP_ENV && !!dsn,
   // production은 트랜잭션 수집량을 낮춰 Sentry 쿼터를 아끼고, 그 외 환경은 테스트가 쉽도록 전량 수집한다.
   tracesSampleRate: sentryEnvironment === "production" ? 0.2 : 1.0,
   integrations: [Sentry.expoRouterIntegration()],
   enableAutoSessionTracking: true,
-  // fetch/XHR breadcrumb는 SDK가 자동으로 원본 URL을 담아 생성하므로,
-  // api/client.ts의 captureServerError와 동일한 기준으로 여기서도 redact한다.
-  beforeBreadcrumb: (breadcrumb) => {
-    const url = breadcrumb.data?.url;
-    if (typeof url === "string") {
-      breadcrumb.data = { ...breadcrumb.data, url: sanitizeUrlForLog(url) };
-    }
-    return breadcrumb;
-  },
+  ...sentryPrivacy,
 });
 
 const navigationLight = {

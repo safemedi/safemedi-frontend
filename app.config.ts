@@ -89,6 +89,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "./plugins/withIosNetworkSessionFix.js",
       "./plugins/withIosKakaoAppDelegateFix.js",
       "./plugins/withAndroidR8Optimization.js",
+      "./plugins/withSentryPrivacy.js",
       ...existingPlugins,
       "./plugins/withIosFirebase.js",
       "./plugins/withIosPodDeploymentTarget.js",

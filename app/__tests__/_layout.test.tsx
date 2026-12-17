@@ -1,6 +1,12 @@
 import * as Sentry from "@sentry/react-native";
 import { render } from "@testing-library/react-native";
 
+jest.mock("expo-application", () => ({
+  applicationId: "com.safemedi",
+  nativeApplicationVersion: "1.6.0",
+  nativeBuildVersion: "9",
+}));
+
 jest.mock("@sentry/react-native", () => ({
   init: jest.fn(),
   wrap: (Component: unknown) => Component,
@@ -9,9 +15,7 @@ jest.mock("@sentry/react-native", () => ({
 
 import RootLayout, { unstable_settings } from "../_layout";
 
-type SentryBreadcrumb = { data?: Record<string, unknown> };
-type SentryInitConfig = { beforeBreadcrumb: (breadcrumb: SentryBreadcrumb) => SentryBreadcrumb };
-
+type SentryInitConfig = typeof import("@/utils/sentry-privacy").sentryPrivacy;
 // clearAllMocks가 실행되기 전, 모듈 로드 시 한 번 호출된 Sentry.init 인자를 미리 캡처해둔다.
 const sentryInitConfig = (Sentry.init as jest.Mock).mock.calls[0]?.[0] as SentryInitConfig;
 
@@ -67,23 +71,65 @@ describe("app/_layout", () => {
     expect(names).toEqual(["index", "(auth)", "(tabs)", "(detail)"]);
   });
 
-  it("Sentry beforeBreadcrumb가 breadcrumb의 url 토큰·query string을 redact한다", () => {
-    const breadcrumb: SentryBreadcrumb = {
-      data: { url: "https://api.example.com/api/v1/family-invitations/tok3n/accept?ref=x" },
-    };
-
-    const result = sentryInitConfig.beforeBreadcrumb(breadcrumb);
-
-    expect(result.data?.url).toBe(
-      "https://api.example.com/api/v1/family-invitations/[redacted]/accept",
-    );
+  it.each([
+    "touch",
+    "console",
+    "navigation",
+    "ui.click",
+    "unknown",
+  ])("%s 문구를 수집하지 않는다", (category) => {
+    expect(sentryInitConfig.beforeBreadcrumb({ category, data: { label: "가상약" } })).toBeNull();
   });
 
-  it("Sentry beforeBreadcrumb가 url이 없는 breadcrumb는 그대로 반환한다", () => {
-    const breadcrumb: SentryBreadcrumb = { data: { category: "navigation" } };
-
-    const result = sentryInitConfig.beforeBreadcrumb(breadcrumb);
-
-    expect(result).toBe(breadcrumb);
+  it("요청에서 등록된 경로와 상태 코드만 남긴다", () => {
+    const result = sentryInitConfig.beforeBreadcrumb({
+      category: "xhr",
+      message: "가상약",
+      data: {
+        url: "https://fake.test/api/v1/family-invitations/secret-token/accept?q=private",
+        status_code: 500,
+        body: "가상약",
+      },
+    });
+    expect(result?.data).toEqual({
+      url: "/api/v1/family-invitations/[redacted]/accept",
+      status_code: 500,
+    });
+    expect(JSON.stringify(result)).not.toMatch(/가상약|secret-token|private|fake.test/);
   });
+});
+
+it("JS 이벤트에 실제 빌드 버전을 설정하고 네이티브 필터를 덮어쓰지 않는다", () => {
+  expect(sentryInitConfig).toMatchObject({
+    autoInitializeNativeSdk: false,
+    release: "com.safemedi@1.6.0+9",
+    dist: "9",
+    beforeSend: expect.any(Function),
+    beforeSendTransaction: expect.any(Function),
+  });
+});
+
+it.each([
+  ["preview", "https://public@example.invalid/1", true],
+  ["production", "https://public@example.invalid/1", true],
+  ["development", "https://public@example.invalid/1", false],
+  ["production", "", false],
+])("%s 환경과 DSN에 따라 모바일 추적을 설정한다", (environment, dsn, enableNative) => {
+  const previous = process.env;
+  try {
+    process.env = { ...previous, EXPO_PUBLIC_APP_ENV: environment, EXPO_PUBLIC_SENTRY_DSN: dsn };
+    jest.isolateModules(() => {
+      require("../_layout");
+      const sdk = require("@sentry/react-native") as typeof Sentry;
+      expect(sdk.init).toHaveBeenCalledWith(
+        expect.objectContaining({
+          enableNative,
+          autoInitializeNativeSdk: false,
+          enableAutoSessionTracking: true,
+        }),
+      );
+    });
+  } finally {
+    process.env = previous;
+  }
 });
