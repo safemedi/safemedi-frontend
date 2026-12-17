@@ -3,6 +3,9 @@ import RNSentry
 
 private func startSafeMediSentry(dsn: String, environment: String) {
     RNSentrySDK.start { options in
+        // 이전 정책으로 저장된 전송 대기 파일은 다시 읽지 않는다. 앱 업데이트 간에는 경로를 유지한다.
+        options.cacheDirectoryPath = (options.cacheDirectoryPath as NSString)
+            .appendingPathComponent("safemedi-sentry-v1")
         options.dsn = dsn
         options.environment = environment
         options.sendDefaultPii = false

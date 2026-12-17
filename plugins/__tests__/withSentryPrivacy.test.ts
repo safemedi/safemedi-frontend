@@ -18,6 +18,15 @@ describe.each([
     expect(injectSentry(result, language, "preview", dsn)).toBe(result);
   });
 
+  it("기존 캐시와 분리된 경로를 SDK 초기화 시 설정한다", () => {
+    const result = injectSentry(source, language, "production", dsn);
+    const cacheOption =
+      language === "kt" ? "options.setCacheDirPath" : "options.cacheDirectoryPath =";
+    expect(result).toContain(cacheOption);
+    expect(result.indexOf(cacheOption)).toBeGreaterThan(result.indexOf(start));
+    expect(result.indexOf('"safemedi-sentry-v1"')).toBeGreaterThan(result.indexOf(cacheOption));
+  });
+
   it("환경 전환 시 이전 DSN과 초기화를 제거한다", () => {
     const result = injectSentry(source, language, "production", dsn);
     expect(injectSentry(result, language, "development", dsn)).toBe(source);

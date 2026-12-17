@@ -1,5 +1,7 @@
 private fun startSafeMediSentry(context: android.content.Context, dsn: String, environment: String) {
     io.sentry.react.RNSentrySDK.init(context) { options ->
+        // 이전 정책으로 저장된 전송 대기 파일은 다시 읽지 않는다. 앱 업데이트 간에는 경로를 유지한다.
+        options.setCacheDirPath(java.io.File(context.cacheDir, "safemedi-sentry-v1").absolutePath)
         options.dsn = dsn
         options.environment = environment
         options.isSendDefaultPii = false
