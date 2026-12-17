@@ -12,6 +12,7 @@ const routes = new Map([
   ["scan/scan-result", "scan-result"],
   ["scan/ingredient-analysis", "ingredient-analysis"],
   ["dashboard/medication-history", "medication-history"],
+  ["invite/[token]", "invite"],
   ["family/manage", "family-management"],
   ["family/health-info", "family-health-info"],
   ["family/today-medications", "family-medications"],

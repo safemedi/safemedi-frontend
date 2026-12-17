@@ -126,6 +126,8 @@ it.each([
   [`/(tabs)/dashboard?name=${secret}`, "dashboard"],
   ["(tabs)/manage", "medication-management"],
   ["(detail)/family/manage", "family-management"],
+  ["invite/[token]", "invite"],
+  [`/(detail)/invite/[token]?token=${secret}`, "invite"],
   [`/invite/${secret}`, "app"],
   [secret, "app"],
 ])("루트 스팬과 트랜잭션 이름을 허용 목록으로 제한한다 %s", (route, expected) => {
