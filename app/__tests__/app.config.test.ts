@@ -99,6 +99,7 @@ describe("app.config", () => {
       expect.arrayContaining([
         "expo-font",
         "./plugins/withAndroidR8Optimization.js",
+        "./plugins/withSentryPrivacy.js",
         [
           "@react-native-seoul/kakao-login",
           { kakaoAppKey: "test-kakao-app-key", kotlinVersion: "2.1.20" },

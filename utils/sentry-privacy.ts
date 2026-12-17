@@ -18,10 +18,31 @@ function beforeBreadcrumb(crumb: Parameters<NonNullable<Options["beforeBreadcrum
     },
   };
 }
+
+const performanceUnits = new Map([
+  ["frames_total", "none"],
+  ["frames_slow", "none"],
+  ["frames_frozen", "none"],
+  ["app_start_cold", "millisecond"],
+  ["app_start_warm", "millisecond"],
+  ["time_to_initial_display", "millisecond"],
+  ["time_to_full_display", "millisecond"],
+]);
+
+function safeMeasurements(data?: Record<string, { value: number }>) {
+  if (!data) return undefined;
+  return Object.fromEntries(
+    Array.from(performanceUnits).flatMap(([name, unit]) => {
+      const value = data[name]?.value;
+      return Number.isFinite(value) && value >= 0 ? [[name, { value, unit }] as const] : [];
+    }),
+  );
+}
+
 // SDK가 자동으로 추가한 필드도 전송 직전에 다시 검사한다.
 export const sentryPrivacy = {
-  // 네이티브 SDK는 JS 필터를 우회한다. 재활성화 조건은 SENTRY-PRIVACY.md 참고.
-  enableNative: false,
+  // Expo 플러그인이 네이티브 필터를 설치한다. JS에서 재초기화하면 필터가 사라진다.
+  autoInitializeNativeSdk: false,
   enableNativeNagger: false,
   sendDefaultPii: false,
   attachScreenshot: false,
@@ -91,6 +112,7 @@ export const sentryPrivacy = {
       dist: event.dist,
       environment: event.environment,
       transaction: screenName(event.transaction),
+      measurements: safeMeasurements(event.measurements),
       contexts: trace
         ? {
             trace: {

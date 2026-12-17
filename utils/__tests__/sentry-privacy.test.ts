@@ -197,3 +197,22 @@ it.each([
   expect(frames?.map((frame) => frame.lineno)).toEqual([42, 43]);
   expect(JSON.stringify(result)).not.toContain(file);
 });
+
+it("앱 시작과 프레임 지표는 숫자만 유지하고 임의 이름과 단위를 제거한다", () => {
+  const result = sentryPrivacy.beforeSendTransaction(
+    {
+      type: "transaction",
+      measurements: {
+        app_start_cold: { value: 340, unit: secret },
+        frames_total: { value: 12, unit: "none" },
+        frames_frozen: { value: Number.NaN, unit: "none" },
+        [secret]: { value: 4, unit: "none" },
+      },
+    },
+    {},
+  );
+  expect(result.measurements).toEqual({
+    app_start_cold: { value: 340, unit: "millisecond" },
+    frames_total: { value: 12, unit: "none" },
+  });
+});

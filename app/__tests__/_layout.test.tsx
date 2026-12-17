@@ -99,9 +99,9 @@ describe("app/_layout", () => {
   });
 });
 
-it("네이티브 전송을 끄고 JS 이벤트에 실제 빌드 버전을 설정한다", () => {
+it("JS 이벤트에 실제 빌드 버전을 설정하고 네이티브 필터를 덮어쓰지 않는다", () => {
   expect(sentryInitConfig).toMatchObject({
-    enableNative: false,
+    autoInitializeNativeSdk: false,
     release: "com.safemedi@1.6.0+9",
     dist: "9",
     beforeSend: expect.any(Function),
@@ -109,6 +109,27 @@ it("네이티브 전송을 끄고 JS 이벤트에 실제 빌드 버전을 설정
   });
 });
 
-it("모바일에서 네이티브 SDK와 자동 세션 추적을 함께 끈다", () => {
-  expect(sentryInitConfig).toMatchObject({ enableNative: false, enableAutoSessionTracking: false });
+it.each([
+  ["preview", "https://public@example.invalid/1", true],
+  ["production", "https://public@example.invalid/1", true],
+  ["development", "https://public@example.invalid/1", false],
+  ["production", "", false],
+])("%s 환경과 DSN에 따라 모바일 추적을 설정한다", (environment, dsn, enableNative) => {
+  const previous = process.env;
+  try {
+    process.env = { ...previous, EXPO_PUBLIC_APP_ENV: environment, EXPO_PUBLIC_SENTRY_DSN: dsn };
+    jest.isolateModules(() => {
+      require("../_layout");
+      const sdk = require("@sentry/react-native") as typeof Sentry;
+      expect(sdk.init).toHaveBeenCalledWith(
+        expect.objectContaining({
+          enableNative,
+          autoInitializeNativeSdk: false,
+          enableAutoSessionTracking: true,
+        }),
+      );
+    });
+  } finally {
+    process.env = previous;
+  }
 });
