@@ -1,0 +1,85 @@
+import { sanitizeUrlForLog } from "@/api/safe-path";
+import { sentryPrivacy } from "@/utils/sentry-privacy";
+
+const secret = "가상약-secret";
+const trace = { trace_id: "a".repeat(32), span_id: "b".repeat(16), op: "http.client" };
+
+it.each([
+  "https://test.invalid/secret",
+  "https://test.invalid/api/v1/drugs/search?q=secret",
+  "https://secret.invalid/api/v1/prescriptions/secret",
+  "invalid-secret",
+])("동적 경로와 검색어를 제거한다 %s", (url) => {
+  expect(sanitizeUrlForLog(url)).not.toContain("secret");
+});
+
+it("예외의 개인정보와 첨부파일을 제거하고 진단 위치와 상태를 유지한다", () => {
+  const hint = { attachments: [{ filename: "scan.jpg", data: secret }] };
+  const result = sentryPrivacy.beforeSend(
+    {
+      type: undefined,
+      message: secret,
+      user: { username: secret },
+      tags: { http_status: "503", name: secret },
+      extra: { body: secret },
+      request: { url: secret },
+      contexts: { custom: { name: secret } },
+      fingerprint: [secret],
+      breadcrumbs: [
+        { category: "touch", data: { label: secret } },
+        { category: "xhr", data: { url: "/api/v1/users/me" } },
+      ],
+      exception: {
+        values: [
+          {
+            type: "TypeError",
+            value: secret,
+            stacktrace: {
+              frames: [{ lineno: 42, filename: "app.js?q=" + secret, vars: { name: secret } }],
+            },
+          },
+        ],
+      },
+    },
+    hint,
+  );
+  expect(JSON.stringify([result, hint])).not.toContain(secret);
+  expect(result.tags).toEqual({ http_status: "503" });
+  expect(result.breadcrumbs).toHaveLength(1);
+  expect(result.exception.values?.[0].stacktrace?.frames?.[0].lineno).toBe(42);
+  expect(hint.attachments).toBeUndefined();
+});
+
+it("성능 스팬과 트랜잭션에서 요청 정보와 화면 매개변수를 제거한다", () => {
+  const span = { ...trace, start_timestamp: 1, description: secret, data: { url: secret } };
+  const result = sentryPrivacy.beforeSendTransaction(
+    {
+      type: "transaction",
+      transaction: secret,
+      spans: [span],
+      contexts: { trace: { ...trace, data: { url: secret } } },
+      user: { id: secret },
+    },
+    {},
+  );
+  expect(JSON.stringify(result)).not.toContain(secret);
+  expect(result.spans?.[0].trace_id).toBe(trace.trace_id);
+  expect(JSON.stringify(sentryPrivacy.beforeSendSpan(span))).not.toContain(secret);
+});
+
+it("5xx 그룹 키는 재정제한 경로와 검증된 상태로 구성한다", () => {
+  const result = sentryPrivacy.beforeSend(
+    {
+      type: undefined,
+      tags: { http_status: "502" },
+      fingerprint: ["api-5xx", "GET", "/api/v1/family-invitations/secret/accept", secret],
+    },
+    {},
+  );
+  expect(result.fingerprint).toEqual([
+    "api-5xx",
+    "GET",
+    "/api/v1/family-invitations/[redacted]/accept",
+    "502",
+  ]);
+});

@@ -327,7 +327,7 @@ describe("api/client", () => {
     await options.hooks.beforeRequest[0]?.(createBeforeRequestState(request));
 
     expect(request.headers.get("Authorization")).toBeNull();
-    expect(logSpy).toHaveBeenCalledWith("[api] → GET https://api.example.com/api/v1/test");
+    expect(logSpy).toHaveBeenCalledWith("[api] → GET [redacted]");
     logSpy.mockRestore();
   });
 
@@ -342,10 +342,9 @@ describe("api/client", () => {
 
     await options.hooks.beforeRequest[0]?.(createBeforeRequestState(request));
 
-    expect(logSpy).toHaveBeenCalledWith(
-      "[api] → POST https://api.example.com/api/v1/auth/reissue",
-      { refreshToken: "***" },
-    );
+    expect(logSpy).toHaveBeenCalledWith("[api] → POST /api/v1/auth/reissue", {
+      refreshToken: "***",
+    });
 
     await options.hooks.afterResponse[0]?.(
       createAfterResponseState(
@@ -357,10 +356,10 @@ describe("api/client", () => {
       ),
     );
 
-    expect(logSpy).toHaveBeenCalledWith(
-      "[api] ← 200 POST https://api.example.com/api/v1/auth/reissue",
-      { accessToken: "***", refreshToken: "***" },
-    );
+    expect(logSpy).toHaveBeenCalledWith("[api] ← 200 POST /api/v1/auth/reissue", {
+      accessToken: "***",
+      refreshToken: "***",
+    });
     logSpy.mockRestore();
   });
 
@@ -383,7 +382,7 @@ describe("api/client", () => {
       ),
     );
 
-    expect(logSpy).toHaveBeenCalledWith("[api] ← 200 GET https://api.example.com/api/v1/users", {
+    expect(logSpy).toHaveBeenCalledWith("[api] ← 200 GET [redacted]", {
       user: { accessToken: "***", name: "test" },
       sessions: [{ refreshToken: "***" }],
     });
@@ -424,9 +423,7 @@ describe("api/client", () => {
 
     await options.hooks.beforeError[0]?.(createBeforeErrorState(request, networkError));
 
-    expect(logSpy).toHaveBeenCalledWith(
-      "[api] ✕ Error · GET https://api.example.com/api/v1/users/me",
-    );
+    expect(logSpy).toHaveBeenCalledWith("[api] ✕ Error · GET /api/v1/users/me");
     logSpy.mockRestore();
   });
 
@@ -442,10 +439,9 @@ describe("api/client", () => {
 
     await options.hooks.beforeError[0]?.(createBeforeErrorState(request, networkError));
 
-    expect(logSpy).toHaveBeenCalledWith(
-      "[api] ✕ network fail · GET https://api.example.com/api/v1/users/me",
-      { accessToken: "***" },
-    );
+    expect(logSpy).toHaveBeenCalledWith("[api] ✕ network fail · GET /api/v1/users/me", {
+      accessToken: "***",
+    });
     logSpy.mockRestore();
   });
 
@@ -487,9 +483,9 @@ describe("api/client", () => {
       createAfterResponseState(request, new Response(null, { status: 204 })),
     );
 
-    expect(logSpy).toHaveBeenCalledWith("[api] ← 200 GET https://api.example.com/users", { id: 1 });
-    expect(logSpy).toHaveBeenCalledWith("[api] ← 200 GET https://api.example.com/users", "plain");
-    expect(logSpy).toHaveBeenCalledWith("[api] ← 204 GET https://api.example.com/users", "(empty)");
+    expect(logSpy).toHaveBeenCalledWith("[api] ← 200 GET [redacted]", { id: 1 });
+    expect(logSpy).toHaveBeenCalledWith("[api] ← 200 GET [redacted]", "plain");
+    expect(logSpy).toHaveBeenCalledWith("[api] ← 204 GET [redacted]", "(empty)");
     logSpy.mockRestore();
   });
 
@@ -529,15 +525,15 @@ describe("api/client", () => {
       createBeforeErrorState(request, Object.assign(new Error("boom"), { request: undefined })),
     );
 
-    expect(logSpy).toHaveBeenCalledWith("[api] ✕ 400 GET https://api.example.com/users", "bad");
-    expect(logSpy).toHaveBeenCalledWith("[api] ✕ timeout · GET https://api.example.com/users");
+    expect(logSpy).toHaveBeenCalledWith("[api] ✕ 400 GET [redacted]", "bad");
+    expect(logSpy).toHaveBeenCalledWith("[api] ✕ timeout · GET [redacted]");
     expect(logSpy).toHaveBeenCalledWith("[api] ✕ boom · unknown request");
     logSpy.mockRestore();
   });
 
   it("beforeError 훅이 5xx 에러를 정제된 정보로 Sentry에 전송한다", async () => {
     const options = loadClient();
-    const request = new Request("https://api.example.com/users/me");
+    const request = new Request("https://api.example.com/api/v1/users/me");
     const error = new MockHTTPError(new Response("server error", { status: 500 }), request);
 
     await options.hooks.beforeError[0]?.(createBeforeErrorState(request, error));
@@ -545,11 +541,11 @@ describe("api/client", () => {
     expect(mockCaptureException).toHaveBeenCalledTimes(1);
     const [sentError, context] = mockCaptureException.mock.calls[0];
     expect(sentError).not.toBe(error);
-    expect((sentError as Error).message).toBe("HTTP 500 GET https://api.example.com/users/me");
+    expect((sentError as Error).message).toBe("HTTP 500 GET /api/v1/users/me");
     expect(context).toEqual({
       tags: { http_status: "500" },
-      extra: { method: "GET", url: "https://api.example.com/users/me" },
-      fingerprint: ["api-5xx", "GET", "https://api.example.com/users/me", "500"],
+      extra: { method: "GET", url: "/api/v1/users/me" },
+      fingerprint: ["api-5xx", "GET", "/api/v1/users/me", "500"],
     });
   });
 
@@ -563,7 +559,7 @@ describe("api/client", () => {
     await options.hooks.beforeError[0]?.(createBeforeErrorState(request, error));
 
     const [sentError, context] = mockCaptureException.mock.calls[0];
-    const sanitizedUrl = "https://api.example.com/api/v1/family-invitations/[redacted]/accept";
+    const sanitizedUrl = "/api/v1/family-invitations/[redacted]/accept";
     expect((sentError as Error).message).toBe(`HTTP 500 GET ${sanitizedUrl}`);
     expect((sentError as Error).message).not.toContain("aZ9xTok3n");
     expect((sentError as Error).message).not.toContain("ref=email");
@@ -576,7 +572,7 @@ describe("api/client", () => {
 
   it("beforeError 훅이 4xx 에러는 Sentry로 전송하지 않는다", async () => {
     const options = loadClient();
-    const request = new Request("https://api.example.com/users/me");
+    const request = new Request("https://api.example.com/api/v1/users/me");
     const error = new MockHTTPError(new Response("bad request", { status: 400 }), request);
 
     await options.hooks.beforeError[0]?.(createBeforeErrorState(request, error));
@@ -597,7 +593,7 @@ describe("api/client", () => {
 
     await options.hooks.beforeRequest[0]?.(createBeforeRequestState(request));
 
-    expect(logSpy).toHaveBeenCalledWith("[api] → POST https://api.example.com/users", {
+    expect(logSpy).toHaveBeenCalledWith("[api] → POST [redacted]", {
       name: "test",
     });
     logSpy.mockRestore();
@@ -616,7 +612,7 @@ describe("api/client", () => {
 
     await options.hooks.beforeRequest[0]?.(createBeforeRequestState(request));
 
-    expect(logSpy).toHaveBeenCalledWith("[api] → POST https://api.example.com/users", "plain text");
+    expect(logSpy).toHaveBeenCalledWith("[api] → POST [redacted]", "plain text");
     logSpy.mockRestore();
   });
 
@@ -661,7 +657,7 @@ describe("api/client", () => {
 
     await options.hooks.beforeError[0]?.(createBeforeErrorState(request, error));
 
-    expect(logSpy).toHaveBeenCalledWith("[api] ✕ boom · GET https://api.example.com/users", cause);
+    expect(logSpy).toHaveBeenCalledWith("[api] ✕ boom · GET [redacted]", cause);
     logSpy.mockRestore();
   });
 
@@ -675,7 +671,7 @@ describe("api/client", () => {
 
     await options.hooks.beforeRequest[0]?.(createBeforeRequestState(request));
 
-    expect(logSpy).toHaveBeenCalledWith("[api] → POST https://api.example.com/users");
+    expect(logSpy).toHaveBeenCalledWith("[api] → POST [redacted]");
     logSpy.mockRestore();
   });
 
@@ -683,7 +679,7 @@ describe("api/client", () => {
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
     (global as { __DEV__?: boolean }).__DEV__ = false;
     const options = loadClient();
-    const request = new Request("https://api.example.com/users/me");
+    const request = new Request("https://api.example.com/api/v1/users/me");
     const error = new MockHTTPError(new Response("server error", { status: 500 }), request);
 
     await options.hooks.beforeError[0]?.(createBeforeErrorState(request, error));
@@ -692,8 +688,8 @@ describe("api/client", () => {
     const [, context] = mockCaptureException.mock.calls[0];
     expect(context).toEqual({
       tags: { http_status: "500" },
-      extra: { method: "GET", url: "https://api.example.com/users/me" },
-      fingerprint: ["api-5xx", "GET", "https://api.example.com/users/me", "500"],
+      extra: { method: "GET", url: "/api/v1/users/me" },
+      fingerprint: ["api-5xx", "GET", "/api/v1/users/me", "500"],
     });
     expect(logSpy).not.toHaveBeenCalled();
     logSpy.mockRestore();

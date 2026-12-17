@@ -94,8 +94,8 @@ export function MapScreen() {
     }
     try {
       await Linking.openURL(url);
-    } catch (error) {
-      console.error("Failed to open external URL:", url, error);
+    } catch {
+      if (__DEV__) console.warn("MAP_LINK_OPEN_FAILED");
     }
   }, []);
 
