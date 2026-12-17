@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { applicationId, nativeApplicationVersion, nativeBuildVersion } from "expo-application";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { Platform } from "react-native";
 import "react-native-reanimated";
 import { TamaguiProvider } from "tamagui";
 import { queryClient } from "@/api/query-client";
@@ -28,7 +29,7 @@ Sentry.init({
   // production은 트랜잭션 수집량을 낮춰 Sentry 쿼터를 아끼고, 그 외 환경은 테스트가 쉽도록 전량 수집한다.
   tracesSampleRate: sentryEnvironment === "production" ? 0.2 : 1.0,
   integrations: [Sentry.expoRouterIntegration()],
-  enableAutoSessionTracking: true,
+  enableAutoSessionTracking: Platform.OS === "web",
   ...sentryPrivacy,
 });
 

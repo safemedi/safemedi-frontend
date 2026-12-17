@@ -108,3 +108,7 @@ it("네이티브 전송을 끄고 JS 이벤트에 실제 빌드 버전을 설정
     beforeSendTransaction: expect.any(Function),
   });
 });
+
+it("모바일에서 네이티브 SDK와 자동 세션 추적을 함께 끈다", () => {
+  expect(sentryInitConfig).toMatchObject({ enableNative: false, enableAutoSessionTracking: false });
+});

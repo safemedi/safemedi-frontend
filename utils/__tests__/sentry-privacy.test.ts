@@ -160,3 +160,40 @@ it("iOS 번들 경로에서 사용자 폴더와 fragment를 제외한다", () =>
   expect(event.exception.values?.[0].stacktrace?.frames?.[0].filename).toBe("app:///main.jsbundle");
   expect(JSON.stringify(event)).not.toContain(secret);
 });
+
+it.each([
+  "FakeDrug-secret.js",
+  "patient-name.bundle",
+  "private.jsbundle",
+  "secret.hbc",
+  "main.jsbundle.js",
+])("등록되지 않은 파일명 %s을 스택과 디버그 이미지 모두에서 제거한다", (file) => {
+  const path = `https://test.invalid/document/${file}?token=private`;
+  const result = sentryPrivacy.beforeSend(
+    {
+      type: undefined,
+      debug_meta: {
+        images: [
+          { type: "sourcemap", code_file: path, debug_id: "12345678-1234-1234-1234-123456789abc" },
+        ],
+      },
+      exception: {
+        values: [
+          {
+            stacktrace: {
+              frames: [
+                { filename: path, lineno: 42 },
+                { abs_path: path, lineno: 43 },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {},
+  );
+  expect(result.debug_meta).toBeUndefined();
+  const frames = result.exception.values?.[0].stacktrace?.frames;
+  expect(frames?.map((frame) => frame.lineno)).toEqual([42, 43]);
+  expect(JSON.stringify(result)).not.toContain(file);
+});

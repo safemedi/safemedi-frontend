@@ -50,11 +50,11 @@ function validSpanId(id?: string) {
   return typeof id === "string" && /^[a-f\d]{16}$/i.test(id) && !/^0+$/.test(id);
 }
 
-// 스택과 디버그 이미지의 번들 이름이 일치해야 소스맵을 찾을 수 있다.
+// Expo SDK가 정규화한 두 번들만 허용한다. 스택과 디버그 이미지의 번들 이름이 일치해야 소스맵을 찾을 수 있다.
 export function bundleFile(path?: string) {
   const file = path?.split(/[?#]/)[0].split(/[\\/]/).pop();
   if (file === "index.android.bundle" || file === "main.jsbundle") return `app:///${file}`;
-  return file && /^[\w.-]+\.(?:js|bundle|jsbundle|hbc)$/.test(file) ? file : undefined;
+  return undefined;
 }
 
 export function debugMeta(meta: ErrorPayload["debug_meta"]) {
