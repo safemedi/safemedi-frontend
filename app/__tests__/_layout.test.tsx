@@ -1,6 +1,12 @@
 import * as Sentry from "@sentry/react-native";
 import { render } from "@testing-library/react-native";
 
+jest.mock("expo-application", () => ({
+  applicationId: "com.safemedi",
+  nativeApplicationVersion: "1.6.0",
+  nativeBuildVersion: "9",
+}));
+
 jest.mock("@sentry/react-native", () => ({
   init: jest.fn(),
   wrap: (Component: unknown) => Component,
@@ -90,5 +96,15 @@ describe("app/_layout", () => {
       status_code: 500,
     });
     expect(JSON.stringify(result)).not.toMatch(/가상약|secret-token|private|fake.test/);
+  });
+});
+
+it("네이티브 전송을 끄고 JS 이벤트에 실제 빌드 버전을 설정한다", () => {
+  expect(sentryInitConfig).toMatchObject({
+    enableNative: false,
+    release: "com.safemedi@1.6.0+9",
+    dist: "9",
+    beforeSend: expect.any(Function),
+    beforeSendTransaction: expect.any(Function),
   });
 });

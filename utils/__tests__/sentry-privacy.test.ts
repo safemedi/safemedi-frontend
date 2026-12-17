@@ -35,7 +35,7 @@ it("예외의 개인정보와 첨부파일을 제거하고 진단 위치와 상�
             type: "TypeError",
             value: secret,
             stacktrace: {
-              frames: [{ lineno: 42, filename: "app.js?q=" + secret, vars: { name: secret } }],
+              frames: [{ lineno: 42, filename: `app.js?q=${secret}`, vars: { name: secret } }],
             },
           },
         ],
@@ -82,4 +82,81 @@ it("5xx 그룹 키는 재정제한 경로와 검증된 상태로 구성한다", 
     "/api/v1/family-invitations/[redacted]/accept",
     "502",
   ]);
+});
+
+it("프레임과 디버그 이미지에서 같은 번들 이름과 디버그 ID만 유지한다", () => {
+  const debug_id = "12345678-1234-1234-1234-123456789abc";
+  const filename = `https://test.invalid/${secret}/index.android.bundle?q=${secret}`;
+  const event = sentryPrivacy.beforeSend(
+    {
+      type: undefined,
+      debug_meta: {
+        images: [
+          { type: "sourcemap", code_file: filename, debug_id },
+          { type: "sourcemap", code_file: "app.js", debug_id: secret },
+        ],
+      },
+      exception: { values: [{ stacktrace: { frames: [{ filename }] } }] },
+    },
+    {},
+  );
+  expect(event.debug_meta?.images).toEqual([
+    { type: "sourcemap", code_file: "app:///index.android.bundle", debug_id },
+  ]);
+  expect(event.exception.values?.[0].stacktrace?.frames?.[0].filename).toBe(
+    "app:///index.android.bundle",
+  );
+  expect(JSON.stringify(event)).not.toContain(secret);
+});
+
+it("오류와 성능 기록을 연결하는 유효한 ID만 유지한다", () => {
+  const ids = { trace_id: trace.trace_id, span_id: trace.span_id, parent_span_id: "c".repeat(16) };
+  const error = (input: typeof ids) =>
+    sentryPrivacy.beforeSend(
+      { type: undefined, contexts: { trace: { ...input, data: { name: secret } } } },
+      {},
+    ).contexts.trace;
+  expect(error(ids)).toStrictEqual(ids);
+  expect(error({ ...ids, parent_span_id: secret })?.parent_span_id).toBeUndefined();
+  expect(error({ ...ids, span_id: "0".repeat(16) })).toBeUndefined();
+  expect(error({ ...ids, trace_id: secret })).toBeUndefined();
+});
+
+it.each([
+  [`/(tabs)/dashboard?name=${secret}`, "dashboard"],
+  ["(tabs)/manage", "medication-management"],
+  ["(detail)/family/manage", "family-management"],
+  [`/invite/${secret}`, "app"],
+  [secret, "app"],
+])("루트 스팬과 트랜잭션 이름을 허용 목록으로 제한한다 %s", (route, expected) => {
+  const root = sentryPrivacy.beforeSendSpan({
+    ...trace,
+    start_timestamp: 1,
+    is_segment: true,
+    description: route,
+    data: {},
+  });
+  expect(root.description).toBe(expected);
+  const result = sentryPrivacy.beforeSendTransaction(
+    { type: "transaction", transaction: root.description, contexts: { trace } },
+    {},
+  );
+  expect(result.transaction).toBe(expected);
+  expect(result.contexts?.trace.trace_id).toBe(trace.trace_id);
+});
+
+it("iOS 번들 경로에서 사용자 폴더와 fragment를 제외한다", () => {
+  const event = sentryPrivacy.beforeSend(
+    {
+      type: undefined,
+      exception: {
+        values: [
+          { stacktrace: { frames: [{ abs_path: `file:///${secret}/main.jsbundle#${secret}` }] } },
+        ],
+      },
+    },
+    {},
+  );
+  expect(event.exception.values?.[0].stacktrace?.frames?.[0].filename).toBe("app:///main.jsbundle");
+  expect(JSON.stringify(event)).not.toContain(secret);
 });

@@ -1,6 +1,7 @@
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import * as Sentry from "@sentry/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { applicationId, nativeApplicationVersion, nativeBuildVersion } from "expo-application";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
@@ -16,6 +17,11 @@ const sentryEnvironment =
   process.env.EXPO_PUBLIC_APP_ENV ?? (__DEV__ ? "development" : "production");
 
 Sentry.init({
+  release:
+    applicationId && nativeApplicationVersion && nativeBuildVersion
+      ? `${applicationId}@${nativeApplicationVersion}+${nativeBuildVersion}`
+      : undefined,
+  dist: nativeBuildVersion ?? undefined,
   dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
   environment: sentryEnvironment,
   enabled: sentryEnvironment === "preview" || sentryEnvironment === "production",

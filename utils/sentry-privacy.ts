@@ -1,5 +1,6 @@
 import type { init } from "@sentry/react-native";
 import { safePath, sanitizeUrlForLog } from "@/api/safe-path";
+import { bundleFile, debugMeta, screenName, traceIds } from "@/utils/sentry-fields";
 
 type Options = Parameters<typeof init>[0];
 
@@ -19,6 +20,9 @@ function beforeBreadcrumb(crumb: Parameters<NonNullable<Options["beforeBreadcrum
 }
 // SDK가 자동으로 추가한 필드도 전송 직전에 다시 검사한다.
 export const sentryPrivacy = {
+  // 네이티브 SDK는 JS 필터를 우회한다. 재활성화 조건은 SENTRY-PRIVACY.md 참고.
+  enableNative: false,
+  enableNativeNagger: false,
   sendDefaultPii: false,
   attachScreenshot: false,
   attachViewHierarchy: false,
@@ -36,7 +40,8 @@ export const sentryPrivacy = {
       environment: event.environment,
       release: event.release,
       dist: event.dist,
-      debug_meta: event.debug_meta,
+      debug_meta: debugMeta(event.debug_meta),
+      contexts: { trace: traceIds(event.contexts?.trace) },
       level: event.level,
       tags,
       fingerprint:
@@ -55,7 +60,7 @@ export const sentryPrivacy = {
           mechanism: ex.mechanism && { type: "generic", handled: ex.mechanism.handled },
           stacktrace: ex.stacktrace && {
             frames: ex.stacktrace.frames?.map((frame) => ({
-              filename: frame.filename?.split(/[?#]/)[0],
+              filename: bundleFile(frame.filename ?? frame.abs_path),
               function: frame.function,
               lineno: frame.lineno,
               colno: frame.colno,
@@ -68,14 +73,15 @@ export const sentryPrivacy = {
   },
   beforeSendSpan(span) {
     span.data = {};
-    delete span.description;
+    if (span.is_segment) span.description = screenName(span.description);
+    else delete span.description;
     delete span.links;
     delete span.measurements;
     return span;
   },
   beforeSendTransaction(event, hint) {
     if (hint) delete hint.attachments;
-    const trace = event.contexts?.trace;
+    const trace = traceIds(event.contexts?.trace);
     return {
       type: event.type,
       event_id: event.event_id,
@@ -84,28 +90,31 @@ export const sentryPrivacy = {
       release: event.release,
       dist: event.dist,
       environment: event.environment,
-      transaction: "app",
+      transaction: screenName(event.transaction),
       contexts: trace
         ? {
             trace: {
-              trace_id: trace.trace_id,
-              span_id: trace.span_id,
-              parent_span_id: trace.parent_span_id,
-              op: trace.op,
-              status: trace.status,
+              ...trace,
+              op: event.contexts?.trace?.op,
+              status: event.contexts?.trace?.status,
             },
           }
         : undefined,
-      spans: event.spans?.map((span) => ({
-        data: {},
-        trace_id: span.trace_id,
-        span_id: span.span_id,
-        parent_span_id: span.parent_span_id,
-        start_timestamp: span.start_timestamp,
-        timestamp: span.timestamp,
-        op: span.op,
-        status: span.status,
-      })),
+      spans: event.spans?.flatMap((span) => {
+        const ids = traceIds(span);
+        return ids
+          ? [
+              {
+                ...ids,
+                data: {},
+                start_timestamp: span.start_timestamp,
+                timestamp: span.timestamp,
+                op: span.op,
+                status: span.status,
+              },
+            ]
+          : [];
+      }),
     };
   },
 } satisfies Options;
