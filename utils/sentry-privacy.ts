@@ -94,10 +94,15 @@ export const sentryPrivacy = {
   },
   beforeSendSpan(span) {
     span.data = {};
-    if (span.is_segment) span.description = screenName(span.description);
-    else delete span.description;
+    if (span.is_segment) {
+      span.description = screenName(span.description);
+      // SDK가 루트 스팬의 측정값으로 트랜잭션을 다시 구성한다.
+      span.measurements = safeMeasurements(span.measurements);
+    } else {
+      delete span.description;
+      delete span.measurements;
+    }
     delete span.links;
-    delete span.measurements;
     return span;
   },
   beforeSendTransaction(event, hint) {

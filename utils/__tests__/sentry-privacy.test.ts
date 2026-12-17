@@ -218,3 +218,27 @@ it("앱 시작과 프레임 지표는 숫자만 유지하고 임의 이름과 �
     frames_total: { value: 12, unit: "none" },
   });
 });
+
+it("루트 스팬을 거쳐 트랜잭션으로 복원할 때 허용된 지표만 남긴다", () => {
+  const span = {
+    ...trace,
+    start_timestamp: 1,
+    data: {},
+    measurements: {
+      app_start_cold: { value: 340, unit: secret },
+      frames_total: { value: 12, unit: "none" },
+      [secret]: { value: 4, unit: secret },
+    },
+  };
+  const root = sentryPrivacy.beforeSendSpan({ ...span, is_segment: true });
+  const result = sentryPrivacy.beforeSendTransaction(
+    { type: "transaction", measurements: root.measurements },
+    {},
+  );
+  expect(root.measurements).toEqual({
+    app_start_cold: { value: 340, unit: "millisecond" },
+    frames_total: { value: 12, unit: "none" },
+  });
+  expect(result.measurements).toEqual(root.measurements);
+  expect(sentryPrivacy.beforeSendSpan({ ...span, is_segment: false }).measurements).toBeUndefined();
+});
