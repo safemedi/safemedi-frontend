@@ -126,7 +126,7 @@ jobs:
             SafeMedi ${{ matrix.name }}
             ${{ steps.play_submit.outcome == 'success' && 'Google Play 프로덕션 제출 성공' ||
                 steps.play_submit.outcome == 'failure' && 'Google Play 프로덕션 제출 실패' ||
-                failure() && '검증 또는 빌드 실패' || '빌드 성공' }}
+                job.status == 'failure' && '검증 또는 빌드 실패' || '빌드 성공' }}
           description: |
             빌드 ID: ${{ steps.eas_build.outputs.build_id || '-' }}
             아카이브 URL: ${{ steps.eas_build.outputs.archive_url || '-' }}
@@ -134,4 +134,4 @@ jobs:
             실행 로그: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
             커밋: ${{ github.sha }}
             실행자: ${{ github.actor }}
-          color: ${{ failure() && '0xFF0000' || '0x00FF00' }}
+          color: ${{ job.status == 'failure' && '0xFF0000' || '0x00FF00' }}
