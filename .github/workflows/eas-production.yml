@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: eas-production-${{ github.ref }}
+  group: eas-production-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -44,7 +44,7 @@ jobs:
       - name: Setup EAS
         uses: expo/expo-github-action@v8
         with:
-          eas-version: latest
+          eas-version: 27.11.0
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Install dependencies
