@@ -107,9 +107,27 @@ jobs:
           console.log(`details_url=${detailsUrl}`);
           NODE
 
+      - name: Verify main HEAD before submission
+        id: verify_main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.platform == 'android'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha') ||
+             [[ ! "$head_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Cannot verify main HEAD. Blocking Google Play submission."
+            exit 1
+          fi
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "::warning::Skipping outdated build $GITHUB_SHA (main HEAD is $head_sha)."
+            echo "decision=stale" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "decision=submit" >> "$GITHUB_OUTPUT"
+
       - name: Submit Android AAB to Google Play
         id: play_submit
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.platform == 'android'
+        if: steps.verify_main.outputs.decision == 'submit'
         env:
           BUILD_ID: ${{ steps.eas_build.outputs.build_id }}
         run: |
@@ -124,7 +142,9 @@ jobs:
           webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
           title: >-
             SafeMedi ${{ matrix.name }}
-            ${{ steps.play_submit.outcome == 'success' && 'Google Play 프로덕션 제출 성공' ||
+            ${{ steps.verify_main.outcome == 'failure' && 'main 최신 커밋 조회 실패로 제출 차단' ||
+                steps.verify_main.outputs.decision == 'stale' && '이전 커밋이므로 제출 생략' ||
+                steps.play_submit.outcome == 'success' && 'Google Play 프로덕션 제출 성공' ||
                 steps.play_submit.outcome == 'failure' && 'Google Play 프로덕션 제출 실패' ||
                 job.status == 'failure' && '검증 또는 빌드 실패' || '빌드 성공' }}
           description: |
@@ -134,4 +154,4 @@ jobs:
             실행 로그: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
             커밋: ${{ github.sha }}
             실행자: ${{ github.actor }}
-          color: ${{ job.status == 'failure' && '0xFF0000' || '0x00FF00' }}
+          color: ${{ job.status == 'failure' && '0xFF0000' || steps.verify_main.outputs.decision == 'stale' && '0xFFA500' || '0x00FF00' }}
