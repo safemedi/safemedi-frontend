@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: eas-production-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-production:
@@ -22,7 +22,7 @@ jobs:
             name: iOS production IPA
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
     environment:
@@ -58,6 +58,8 @@ jobs:
 
       - name: Build ${{ matrix.name }}
         id: eas_build
+        env:
+          REQUIRE_BUILD_ID: ${{ matrix.platform == 'android' }}
         run: |
           eas build --platform ${{ matrix.platform }} --profile production --non-interactive --json > eas-build.json
 
@@ -69,7 +71,12 @@ jobs:
           const parsed = JSON.parse(raw);
           let build = Array.isArray(parsed) ? parsed[0] : parsed;
 
-          if (build?.id) {
+          const buildId = build?.id;
+          if (process.env.REQUIRE_BUILD_ID === "true" && !buildId) {
+            throw new Error("Missing Android build ID. Cannot submit to Google Play.");
+          }
+          if (buildId) {
+            console.log(`build_id=${buildId}`);
             try {
               const detailsRaw = execFileSync("eas", ["build:view", build.id, "--json"], {
                 encoding: "utf8",
@@ -100,15 +107,31 @@ jobs:
           console.log(`details_url=${detailsUrl}`);
           NODE
 
-      - name: Send deployment status to Discord
-        if: success()
+      - name: Submit Android AAB to Google Play
+        id: play_submit
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.platform == 'android'
+        env:
+          BUILD_ID: ${{ steps.eas_build.outputs.build_id }}
+        run: |
+          eas submit --platform android --profile production \
+            --id "${BUILD_ID:?Missing EAS build ID}" --non-interactive --wait
+
+      - name: Send production result to Discord
+        if: success() || failure()
+        continue-on-error: true
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          title: "SafeMedi ${{ matrix.name }} 빌드 성공"
+          title: >-
+            SafeMedi ${{ matrix.name }}
+            ${{ steps.play_submit.outcome == 'success' && 'Google Play 프로덕션 제출 성공' ||
+                steps.play_submit.outcome == 'failure' && 'Google Play 프로덕션 제출 실패' ||
+                failure() && '검증 또는 빌드 실패' || '빌드 성공' }}
           description: |
-            아카이브 URL: ${{ steps.eas_build.outputs.archive_url }}
-            빌드 상세: ${{ steps.eas_build.outputs.details_url }}
+            빌드 ID: ${{ steps.eas_build.outputs.build_id || '-' }}
+            아카이브 URL: ${{ steps.eas_build.outputs.archive_url || '-' }}
+            빌드 상세: ${{ steps.eas_build.outputs.details_url || '-' }}
+            실행 로그: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
             커밋: ${{ github.sha }}
-            작성자: ${{ github.actor }}
-          color: 0x00FF00
+            실행자: ${{ github.actor }}
+          color: ${{ failure() && '0xFF0000' || '0x00FF00' }}
