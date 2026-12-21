@@ -210,15 +210,8 @@ export function useDashboardViewModel(): DashboardViewModel {
             prescriptionId: schedule.prescriptionId,
             prescriptionTitle: schedule.prescriptionTitle,
             medicationCount: schedule.drugCount,
-            medicationNames:
-              schedule.drugNames ??
-              prescriptions
-                .find((prescription) => prescription.prescriptionId === schedule.prescriptionId)
-                ?.medications.filter((medication) =>
-                  medication.takeTimes.includes(schedule.takeTime),
-                )
-                .map((medication) => medication.drugName) ??
-              [],
+            // 처방 목록 캐시는 현재 일정의 완료 대상과 다를 수 있다.
+            medicationNames: schedule.drugNames ?? [],
             recordIds: schedule.markableRecordIds,
             canMarkAsTaken,
             tone: resolvePrescriptionTone(schedule.status, groupStatus, canMarkAsTaken),
@@ -228,7 +221,7 @@ export function useDashboardViewModel(): DashboardViewModel {
         tone: resolveScheduleTone(groupStatus),
       };
     });
-  }, [prescriptions, todayScheduleQuery.data]);
+  }, [todayScheduleQuery.data]);
 
   const scheduleRemainingCount = useMemo(() => {
     return scheduleCards.filter((card) => card.tone !== "success").length;
@@ -253,7 +246,7 @@ export function useDashboardViewModel(): DashboardViewModel {
       !prescriptionsQuery.isStale &&
       new Date(prescriptionsQuery.dataUpdatedAt).toDateString() === new Date().toDateString();
     return Promise.all([
-      todayScheduleQuery.refetch({ cancelRefetch: false }),
+      todayScheduleQuery.refetch(),
       reuseList ? undefined : prescriptionsQuery.refetch({ cancelRefetch: false }),
     ]);
   };

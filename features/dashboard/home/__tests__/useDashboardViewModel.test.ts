@@ -179,6 +179,8 @@ describe("useDashboardViewModel", () => {
         tone: "success",
       },
     ]);
+    // 같은 처방과 시각의 캐시에는 암로디핀이 있지만 일정에는 약물명이 없다.
+    expect(result.current.scheduleCards[1]?.prescriptions[0]?.medicationNames).toEqual([]);
     expect(result.current.scheduleCards[1]?.statusLabel).toBe("완료");
     expect(result.current.scheduleRemainingCount).toBe(1);
     expect(result.current.recentPrescriptions[0]?.prescriptionId).toBe(1);
@@ -353,6 +355,7 @@ describe("useDashboardViewModel", () => {
     const { result } = renderHook(() => useDashboardViewModel());
     await result.current.refetch("focus");
     expect(mockTodayRefetch).toHaveBeenCalledTimes(1);
+    expect(mockTodayRefetch).toHaveBeenCalledWith();
     expect(mockPrescriptionsRefetch).toHaveBeenCalledTimes(calls);
   });
 
