@@ -119,3 +119,96 @@ describe("medications endpoints", () => {
     });
   });
 });
+
+it("가족 일별 조회에서 ID를 문자열로 보내고 누락된 약 정보와 알 수 없는 상태를 정규화한다", async () => {
+  const date = "2026-05-12";
+  mockApiGet.mockReturnValueOnce({
+    json: async () => ({
+      date,
+      familyId: 7,
+      relation: "부모",
+      records: [
+        { recordIds: [1], status: "UNKNOWN" },
+        { recordIds: [2], status: "SUCCESS", medicationNames: ["약"], takenTime: "09:00" },
+      ],
+    }),
+  });
+  const result = await fetchMedicationRecords({ type: "DAILY", date, familyId: 7 });
+  expect(mockApiGet).toHaveBeenCalledWith(apiPaths.medicationRecords, {
+    searchParams: { type: "DAILY", date, familyId: "7" },
+  });
+  expect(result).toMatchObject({
+    familyId: 7,
+    relation: "부모",
+    records: [
+      { status: "PENDING", takenTime: null, medicationNames: [] },
+      { status: "SUCCESS", takenTime: "09:00", medicationNames: ["약"] },
+    ],
+  });
+});
+it("주간 조회 날짜를 유지하고 비어 있는 기간 응답을 처리한다", async () => {
+  const date = "2026-05-12";
+  mockApiGet.mockReturnValueOnce({ json: async () => ({ dailyRecords: null }) });
+  await expect(fetchMedicationRecords({ type: "WEEK", date })).resolves.toMatchObject({
+    period: "",
+    records: [],
+    summary: { complianceRate: 0 },
+  });
+  expect(mockApiGet).toHaveBeenCalledWith(apiPaths.medicationRecords, {
+    searchParams: { type: "WEEK", date },
+  });
+});
+it("복약 기록과 통계 조회 실패를 호출자에게 전달한다", async () => {
+  const error = new Error("조회 실패");
+  const failed = { json: () => Promise.reject(error) };
+  mockApiGet.mockReturnValueOnce(failed).mockReturnValueOnce(failed);
+  const date = "2026-05-12";
+  await expect(fetchMedicationRecords({ type: "DAILY", date })).rejects.toBe(error);
+  await expect(fetchMedicationStatistics({ startDate: date, endDate: date })).rejects.toBe(error);
+});
+
+it("월간 조회 날짜를 해석할 수 없으면 원본을 전달하고 서버 오류를 보존한다", async () => {
+  const error = new Error("날짜 오류");
+  mockApiGet.mockReturnValueOnce({ json: () => Promise.reject(error) });
+  await expect(fetchMedicationRecords({ type: "MONTH", date: "invalid" })).rejects.toBe(error);
+  expect(mockApiGet).toHaveBeenLastCalledWith(apiPaths.medicationRecords, {
+    searchParams: { type: "MONTH", date: "invalid" },
+  });
+});
+it("기간별 복약 항목에서 기록 ID와 상태를 유지하고 일별 전용 값을 비운다", async () => {
+  const date = "2026-05-12";
+  const item = {
+    recordIds: [2],
+    prescriptionTitle: "처방",
+    scheduledTime: "08:00",
+    status: "PENDING",
+  };
+  mockApiGet.mockReturnValueOnce({
+    json: async () => ({ periodStartDate: date, dailyRecords: [{ date, items: [item] }] }),
+  });
+  await expect(fetchMedicationRecords({ type: "WEEK", date })).resolves.toMatchObject({
+    period: "2026-05",
+    records: [{ date, items: [{ ...item, takenTime: null, medicationNames: [] }] }],
+  });
+});
+it("이미 정규화한 일별·월별 기록과 통계의 복약률을 보존한다", async () => {
+  const date = "2026-05-12";
+  const summary = { totalCount: 3, takenCount: 2, fraction: "2/3", complianceRate: 67 };
+  const daily = { date, summary, records: [] };
+  const monthly = { period: "2026-05", summary, records: [] };
+  const statistics = {
+    startDate: date,
+    endDate: date,
+    totalScheduled: 3,
+    totalTaken: 2,
+    totalComplianceRate: 67,
+    dailyCompliance: [],
+  };
+  for (const response of [daily, monthly, statistics])
+    mockApiGet.mockReturnValueOnce({ json: async () => response });
+  await expect(fetchMedicationRecords({ type: "DAILY", date })).resolves.toEqual(daily);
+  await expect(fetchMedicationRecords({ type: "MONTH", date })).resolves.toEqual(monthly);
+  await expect(fetchMedicationStatistics({ startDate: date, endDate: date })).resolves.toEqual(
+    statistics,
+  );
+});
