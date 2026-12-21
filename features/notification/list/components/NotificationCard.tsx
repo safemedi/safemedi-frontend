@@ -5,15 +5,15 @@ import { Text, XStack, YStack } from "tamagui";
 
 import type { NotificationItem } from "@/api/types";
 import { palette } from "@/constants/design-tokens";
-import { formatNotificationRelativeTime } from "@/utils/format-relative-time";
 import { getNotificationPresentation } from "../notificationPresentation";
 
 interface NotificationCardProps {
   readonly item: NotificationItem;
+  readonly timeLabel: string;
   readonly onPress: (item: NotificationItem) => void;
 }
 
-export function NotificationCard({ item, onPress }: NotificationCardProps) {
+export function NotificationCard({ item, onPress, timeLabel }: NotificationCardProps) {
   const presentation = getNotificationPresentation(item.type);
   const isUnread = !item.isRead;
 
@@ -51,7 +51,7 @@ export function NotificationCard({ item, onPress }: NotificationCardProps) {
           </Text>
 
           <XStack items="center" justify="space-between">
-            <Text style={styles.timeLabel}>{formatNotificationRelativeTime(item.createdAt)}</Text>
+            <Text style={styles.timeLabel}>{timeLabel}</Text>
             {presentation.showActionBadge ? (
               <View style={styles.actionBadge}>
                 <Text style={styles.actionBadgeText}>확인 필요</Text>

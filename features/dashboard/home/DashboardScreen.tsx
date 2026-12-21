@@ -27,7 +27,7 @@ export function DashboardScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      void refetchDashboardRef.current();
+      void refetchDashboardRef.current("focus");
     }, []),
   );
 

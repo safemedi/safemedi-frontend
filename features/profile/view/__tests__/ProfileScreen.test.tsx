@@ -1,5 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import ProfileScreen from "@/app/(tabs)/profile";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 
 let mockFamiliesError = false;
 let mockSettingsError = false;
@@ -133,6 +134,7 @@ jest.mock("@/features/profile/view/components/WithdrawAccountButton", () => {
 });
 
 describe("프로필 기본 화면", () => {
+  measureScreenRender("ProfileScreen", ProfileScreen);
   beforeEach(() => {
     jest.clearAllMocks();
     mockFamiliesError = false;

@@ -1,5 +1,6 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import { Alert } from "react-native";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 import { usePrescriptionDraftStore } from "../../prescription-scan/usePrescriptionDraftStore";
 import { PrescriptionScanResultScreen } from "../PrescriptionScanResultScreen";
 
@@ -66,6 +67,7 @@ jest.mock("@/api/error", () => ({
 }));
 
 describe("PrescriptionScanResultScreen", () => {
+  measureScreenRender("PrescriptionScanResultScreen", PrescriptionScanResultScreen, prepareResult);
   beforeEach(() => {
     jest.clearAllMocks();
     usePrescriptionDraftStore.setState({ result: null });
@@ -83,23 +85,34 @@ describe("PrescriptionScanResultScreen", () => {
   });
 
   it("AI 결과가 있으면 복약 등록 폼과 약물 목록을 노출한다", () => {
-    usePrescriptionDraftStore.setState({
-      result: {
-        imageUri: "file://prescription.jpg",
-        draft: {
-          title: "처방전",
-          startDate: "2026-05-14",
-          endDate: "2026-05-20",
-          medications: [{ atcCode: "UNKNOWN", drugName: "아세트아미노펜정" }],
-        },
-      },
-    });
+    prepareResult();
 
     const { getByText } = render(<PrescriptionScanResultScreen />);
     expect(getByText("복약 등록")).toBeTruthy();
     expect(getByText("인식된 약물")).toBeTruthy();
     expect(getByText("아세트아미노펜정")).toBeTruthy();
     expect(getByText("검색 결과에서 약물을 선택해야 등록됩니다.")).toBeTruthy();
+  });
+
+  it("화면을 유지한 채 새 초안을 받으면 약물 목록을 교체한다", () => {
+    prepareResult();
+    const screen = render(<PrescriptionScanResultScreen />);
+    expect(screen.getByText("아세트아미노펜정")).toBeTruthy();
+    act(() => {
+      usePrescriptionDraftStore.setState({
+        result: {
+          imageUri: "file://second.jpg",
+          draft: {
+            title: "새 처방",
+            startDate: "",
+            endDate: "",
+            medications: [{ atcCode: "UNKNOWN", drugName: "새 약물" }],
+          },
+        },
+      });
+    });
+    expect(screen.queryByText("아세트아미노펜정")).toBeNull();
+    expect(screen.getByText("새 약물")).toBeTruthy();
   });
 
   it("ATC 코드만 있으면 약품 재선택을 안내하고 수정 완료를 막는다", () => {
@@ -189,3 +202,17 @@ describe("PrescriptionScanResultScreen", () => {
     expect(getByText("약물 2")).toBeTruthy();
   });
 });
+
+function prepareResult() {
+  usePrescriptionDraftStore.setState({
+    result: {
+      imageUri: "file://prescription.jpg",
+      draft: {
+        title: "처방전",
+        startDate: "2026-05-14",
+        endDate: "2026-05-20",
+        medications: [{ atcCode: "UNKNOWN", drugName: "아세트아미노펜정" }],
+      },
+    },
+  });
+}

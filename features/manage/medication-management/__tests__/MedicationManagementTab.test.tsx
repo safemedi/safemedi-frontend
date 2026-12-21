@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 import { MedicationManagementTab } from "../MedicationManagementTab";
 import { useMedicationManagementViewModel } from "../useMedicationManagementViewModel";
 
@@ -65,6 +66,7 @@ const base = {
 };
 
 describe("데이터가 없으면 기본값을 반환한다.", () => {
+  measureScreenRender("MedicationManagementTab", MedicationManagementTab);
   beforeEach(() => {
     jest.clearAllMocks();
     mockViewModel.mockReturnValue(base);

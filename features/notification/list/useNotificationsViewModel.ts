@@ -43,7 +43,7 @@ function navigateToNotificationTarget(item: NotificationItem): void {
 export function useNotificationsViewModel(): NotificationsViewModel {
   const notificationsQuery = useNotifications();
   const unreadCountQuery = useUnreadNotificationCount();
-  const markReadMutation = useMarkNotificationRead();
+  const { mutate: markRead } = useMarkNotificationRead();
   const markAllReadMutation = useMarkAllNotificationsRead();
 
   const items = useMemo(
@@ -68,11 +68,11 @@ export function useNotificationsViewModel(): NotificationsViewModel {
   const handlePressNotification = useCallback(
     (item: NotificationItem) => {
       if (!item.isRead) {
-        markReadMutation.mutate(item.notificationId);
+        markRead(item.notificationId);
       }
       navigateToNotificationTarget(item);
     },
-    [markReadMutation],
+    [markRead],
   );
 
   return {

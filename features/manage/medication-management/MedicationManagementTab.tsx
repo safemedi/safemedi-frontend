@@ -1,3 +1,4 @@
+import { type ComponentProps, memo } from "react";
 import { StyleSheet } from "react-native";
 import { Text, YStack } from "tamagui";
 import { PillButton } from "@/components/ui/PillButton";
@@ -10,7 +11,57 @@ import {
 import { MedicationManagementSectionHeader } from "./components/MedicationManagementSectionHeader";
 import { MedicationManagementTipCard } from "./components/MedicationManagementTipCard";
 import { MedicationPrescriptionGroupCard } from "./components/MedicationPrescriptionGroupCard";
+import type {
+  MedicationManagementPrescriptionGroup,
+  MedicationManagementViewModel,
+} from "./medicationManagementModel";
 import { useMedicationManagementViewModel } from "./useMedicationManagementViewModel";
+
+function noop() {}
+
+interface RowProps
+  extends Omit<
+    ComponentProps<typeof MedicationPrescriptionGroupCard>,
+    | "title"
+    | "medicationCountLabel"
+    | "medications"
+    | "isMedicationEditing"
+    | "onToggleExpanded"
+    | "onStartEditTitle"
+    | "onDeletePrescription"
+    | "onStartEditMedication"
+  > {
+  readonly group: MedicationManagementPrescriptionGroup;
+  readonly toggle: MedicationManagementViewModel["togglePrescriptionExpanded"];
+  readonly startTitle: MedicationManagementViewModel["startEditPrescriptionTitle"];
+  readonly remove: MedicationManagementViewModel["handleDeletePrescription"];
+  readonly startMedication: MedicationManagementViewModel["startEditMedication"];
+  readonly checkEditing: MedicationManagementViewModel["isMedicationEditing"];
+}
+const PrescriptionRow = memo(function PrescriptionRow({
+  group,
+  toggle,
+  startTitle,
+  remove,
+  startMedication,
+  checkEditing,
+  ...props
+}: RowProps) {
+  const { prescriptionId, title, medications, medicationCountLabel } = group;
+  return (
+    <MedicationPrescriptionGroupCard
+      {...props}
+      title={title}
+      medications={medications}
+      medicationCountLabel={medicationCountLabel}
+      isMedicationEditing={(id) => checkEditing(prescriptionId, id)}
+      onToggleExpanded={() => toggle(prescriptionId)}
+      onStartEditTitle={() => startTitle(prescriptionId)}
+      onDeletePrescription={() => remove(prescriptionId, title)}
+      onStartEditMedication={(id) => startMedication(prescriptionId, id)}
+    />
+  );
+});
 
 export function MedicationManagementTab({ header }: MedicationReportTabProps) {
   const viewModel = useMedicationManagementViewModel();
@@ -46,38 +97,35 @@ export function MedicationManagementTab({ header }: MedicationReportTabProps) {
 
         {viewModel.prescriptionGroups.length > 0 ? (
           <YStack gap={10}>
-            {viewModel.prescriptionGroups.map((group) => (
-              <MedicationPrescriptionGroupCard
-                key={group.id}
-                title={group.title}
-                medicationCountLabel={group.medicationCountLabel}
-                medications={group.medications}
-                isExpanded={viewModel.isPrescriptionExpanded(group.prescriptionId)}
-                isTitleEditing={viewModel.isPrescriptionTitleEditing(group.prescriptionId)}
-                titleDraft={viewModel.prescriptionTitleDraft}
-                isMedicationEditing={(medicationId) =>
-                  viewModel.isMedicationEditing(group.prescriptionId, medicationId)
-                }
-                editDraft={viewModel.editDraft}
-                isTitleSaveEnabled={viewModel.isPrescriptionTitleSaveEnabled}
-                isSaveEditEnabled={viewModel.isSaveEditEnabled}
-                isSaving={viewModel.isMutating}
-                onToggleExpanded={() => viewModel.togglePrescriptionExpanded(group.prescriptionId)}
-                onStartEditTitle={() => viewModel.startEditPrescriptionTitle(group.prescriptionId)}
-                onChangeTitleDraft={viewModel.changePrescriptionTitleDraft}
-                onCancelEditTitle={viewModel.cancelEditPrescriptionTitle}
-                onSaveEditTitle={viewModel.savePrescriptionTitle}
-                onDeletePrescription={() =>
-                  viewModel.handleDeletePrescription(group.prescriptionId, group.title)
-                }
-                onStartEditMedication={(medicationId) =>
-                  viewModel.startEditMedication(group.prescriptionId, medicationId)
-                }
-                onCancelEditMedication={viewModel.cancelEditMedication}
-                onSaveEditMedication={viewModel.saveEditMedication}
-                onToggleEditTakeSlot={viewModel.toggleEditTakeSlot}
-              />
-            ))}
+            {viewModel.prescriptionGroups.map((group) => {
+              const editing = viewModel.isPrescriptionTitleEditing(group.prescriptionId);
+              const editingMedication =
+                viewModel.editingMedicationKey?.prescriptionId === group.prescriptionId;
+              return (
+                <PrescriptionRow
+                  key={group.id}
+                  group={group}
+                  isExpanded={viewModel.isPrescriptionExpanded(group.prescriptionId)}
+                  isTitleEditing={editing}
+                  titleDraft={editing ? viewModel.prescriptionTitleDraft : ""}
+                  isTitleSaveEnabled={editing && viewModel.isPrescriptionTitleSaveEnabled}
+                  onSaveEditTitle={editing ? viewModel.savePrescriptionTitle : noop}
+                  editDraft={editingMedication ? viewModel.editDraft : null}
+                  isSaveEditEnabled={editingMedication && viewModel.isSaveEditEnabled}
+                  onSaveEditMedication={editingMedication ? viewModel.saveEditMedication : noop}
+                  isSaving={viewModel.isMutating}
+                  onChangeTitleDraft={viewModel.changePrescriptionTitleDraft}
+                  onCancelEditTitle={viewModel.cancelEditPrescriptionTitle}
+                  onCancelEditMedication={viewModel.cancelEditMedication}
+                  onToggleEditTakeSlot={viewModel.toggleEditTakeSlot}
+                  toggle={viewModel.togglePrescriptionExpanded}
+                  startTitle={viewModel.startEditPrescriptionTitle}
+                  remove={viewModel.handleDeletePrescription}
+                  startMedication={viewModel.startEditMedication}
+                  checkEditing={viewModel.isMedicationEditing}
+                />
+              );
+            })}
           </YStack>
         ) : (
           <YStack style={styles.emptyBox} gap={6}>

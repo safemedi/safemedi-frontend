@@ -179,6 +179,8 @@ describe("useDashboardViewModel", () => {
         tone: "success",
       },
     ]);
+    // 같은 처방과 시각의 캐시에는 암로디핀이 있지만 일정에는 약물명이 없다.
+    expect(result.current.scheduleCards[1]?.prescriptions[0]?.medicationNames).toEqual([]);
     expect(result.current.scheduleCards[1]?.statusLabel).toBe("완료");
     expect(result.current.scheduleRemainingCount).toBe(1);
     expect(result.current.recentPrescriptions[0]?.prescriptionId).toBe(1);
@@ -335,6 +337,26 @@ describe("useDashboardViewModel", () => {
     );
     expect(mockTodayRefetch).not.toHaveBeenCalled();
     expect(mockPrescriptionsRefetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["유효한 캐시", false, 0, 0],
+    ["만료된 캐시", true, 0, 1],
+    ["전날 캐시", false, 1, 1],
+  ] as const)("포커스 시 %s에 맞게 처방전을 조회한다", async (_, isStale, days, calls) => {
+    const date = new Date();
+    date.setDate(date.getDate() - days);
+    mockUsePrescriptionsQuery.mockReturnValue({
+      isSuccess: true,
+      isStale,
+      dataUpdatedAt: date.getTime(),
+      refetch: mockPrescriptionsRefetch,
+    } as unknown as ReturnType<typeof usePrescriptionsQuery>);
+    const { result } = renderHook(() => useDashboardViewModel());
+    await result.current.refetch("focus");
+    expect(mockTodayRefetch).toHaveBeenCalledTimes(1);
+    expect(mockTodayRefetch).toHaveBeenCalledWith();
+    expect(mockPrescriptionsRefetch).toHaveBeenCalledTimes(calls);
   });
 
   it("로딩/에러 상태를 반영하고 refetch를 병렬로 호출한다", async () => {

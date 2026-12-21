@@ -2,6 +2,7 @@ import { render } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { MedicationCalendarTab } from "@/features/manage/medication-calendar/MedicationCalendarTab";
 import { useMedicationCalendarViewModel } from "@/features/manage/medication-calendar/useMedicationCalendarViewModel";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 
 jest.mock("@/features/manage/medication-calendar/useMedicationCalendarViewModel", () => ({
   useMedicationCalendarViewModel: jest.fn(),
@@ -40,6 +41,7 @@ function setViewModel(overrides: Record<string, unknown> = {}) {
 }
 
 describe("복약 달력 화면의 초기 조회", () => {
+  measureScreenRender("MedicationCalendarTab", MedicationCalendarTab, () => setViewModel());
   it.each(["isInitialLoading", "isCalendarLoading"])("%s 동안 탭 헤더를 유지한다", (flag) => {
     setViewModel({ [flag]: true });
     const screen = render(<MedicationCalendarTab header={<Text>복약 리포트 헤더</Text>} />);

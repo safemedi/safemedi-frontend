@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import { measureScreenRender } from "@/tests/measureScreenRender";
 import { LoginScreen } from "../LoginScreen";
 
 const mockHandleKakaoLogin = jest.fn();
@@ -65,6 +66,7 @@ jest.mock("../useLoginViewModel", () => ({
 }));
 
 describe("LoginScreen", () => {
+  measureScreenRender("LoginScreen", LoginScreen);
   beforeEach(() => {
     jest.clearAllMocks();
     mockAuthState = { kind: "redirect", href: "/(auth)/login" };

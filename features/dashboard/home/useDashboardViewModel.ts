@@ -51,7 +51,7 @@ export interface DashboardViewModel {
   readonly isError: boolean;
   readonly takingPrescriptionIds: readonly string[];
   readonly markPrescriptionAsTaken: (prescription: DashboardSchedulePrescriptionItem) => void;
-  readonly refetch: () => Promise<unknown>;
+  readonly refetch: (reason?: "focus") => Promise<unknown>;
 }
 
 function resolveScheduleTone(status: TodayMedicationScheduleStatus): DashboardScheduleTone {
@@ -210,15 +210,8 @@ export function useDashboardViewModel(): DashboardViewModel {
             prescriptionId: schedule.prescriptionId,
             prescriptionTitle: schedule.prescriptionTitle,
             medicationCount: schedule.drugCount,
-            medicationNames:
-              schedule.drugNames ??
-              prescriptions
-                .find((prescription) => prescription.prescriptionId === schedule.prescriptionId)
-                ?.medications.filter((medication) =>
-                  medication.takeTimes.includes(schedule.takeTime),
-                )
-                .map((medication) => medication.drugName) ??
-              [],
+            // 처방 목록 캐시는 현재 일정의 완료 대상과 다를 수 있다.
+            medicationNames: schedule.drugNames ?? [],
             recordIds: schedule.markableRecordIds,
             canMarkAsTaken,
             tone: resolvePrescriptionTone(schedule.status, groupStatus, canMarkAsTaken),
@@ -228,7 +221,7 @@ export function useDashboardViewModel(): DashboardViewModel {
         tone: resolveScheduleTone(groupStatus),
       };
     });
-  }, [prescriptions, todayScheduleQuery.data]);
+  }, [todayScheduleQuery.data]);
 
   const scheduleRemainingCount = useMemo(() => {
     return scheduleCards.filter((card) => card.tone !== "success").length;
@@ -245,8 +238,18 @@ export function useDashboardViewModel(): DashboardViewModel {
     }));
   }, [prescriptions]);
 
-  const refetch = async () =>
-    Promise.all([todayScheduleQuery.refetch(), prescriptionsQuery.refetch()]);
+  const refetch = async (reason?: "focus") => {
+    // 오늘 일정은 복약 시각 경계에서도 최신 상태를 유지한다.
+    const reuseList =
+      reason === "focus" &&
+      prescriptionsQuery.isSuccess &&
+      !prescriptionsQuery.isStale &&
+      new Date(prescriptionsQuery.dataUpdatedAt).toDateString() === new Date().toDateString();
+    return Promise.all([
+      todayScheduleQuery.refetch(),
+      reuseList ? undefined : prescriptionsQuery.refetch({ cancelRefetch: false }),
+    ]);
+  };
 
   const markPrescriptionAsTaken = (prescription: DashboardSchedulePrescriptionItem) => {
     if (!prescription.canMarkAsTaken || pendingIds.current.has(prescription.id)) return;
