@@ -178,6 +178,25 @@ describe("api/endpoints/ingredient-analysis", () => {
     expect(observedRiskLevels).toEqual(new Set(["SAFE", "CAUTION", "DANGER"]));
   });
 
+  it("E2E에서는 분석 실패를 임의의 성공 응답으로 대체하지 않는다", async () => {
+    jest.doMock("@/constants/e2e", () => ({ testSession: {} }));
+    try {
+      await jest.isolateModulesAsync(async () => {
+        setMockMode(true);
+        mockApiPost.mockImplementationOnce(() => {
+          throw new Error("analysis failed");
+        });
+        const { analyzePrescriptionIngredients } =
+          require("../ingredient-analysis") as typeof import("../ingredient-analysis");
+        await expect(analyzePrescriptionIngredients(BASE_REQUEST)).rejects.toThrow(
+          "analysis failed",
+        );
+      });
+    } finally {
+      jest.dontMock("@/constants/e2e");
+    }
+  });
+
   it("mock 모드가 아니면 API 실패를 그대로 throw 한다", async () => {
     const expectedError = new Error("network down");
     mockApiPost.mockImplementation(() => {

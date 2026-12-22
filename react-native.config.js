@@ -1,7 +1,10 @@
-// Android는 기존 expo-notifications FCM 구현을 유지한다.
+// Android는 expo-notifications를 사용하고, E2E는 두 플랫폼 모두 푸시를 사용하지 않는다.
+const platforms =
+  process.env.EXPO_PUBLIC_APP_ENV === "e2e" ? { android: null, ios: null } : { android: null };
+
 module.exports = {
   dependencies: {
-    "@react-native-firebase/app": { platforms: { android: null } },
-    "@react-native-firebase/messaging": { platforms: { android: null } },
+    "@react-native-firebase/app": { platforms },
+    "@react-native-firebase/messaging": { platforms },
   },
 };

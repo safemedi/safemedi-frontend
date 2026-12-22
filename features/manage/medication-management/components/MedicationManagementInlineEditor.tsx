@@ -44,6 +44,7 @@ export function MedicationManagementInlineEditor({
             return (
               <Pressable
                 key={option.slot}
+                testID={`edit-${option.slot}`}
                 onPress={() => onToggleTakeSlot(option.slot)}
                 style={({ pressed }) => [
                   styles.slotButton,

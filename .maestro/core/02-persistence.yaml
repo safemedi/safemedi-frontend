@@ -1,0 +1,19 @@
+appId: com.safemedi.e2e
+---
+- runFlow: ../common/member.yaml
+- runFlow: ../common/take.yaml
+- scrollUntilVisible:
+    element: "1 / 1 완료"
+    direction: UP
+- extendedWaitUntil:
+    visible:
+      id: schedule-synced
+      text: "1 / 1 완료"
+    timeout: 15000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "1 / 1 완료"
+    timeout: 30000
+- assertNotVisible:
+    id: take-501

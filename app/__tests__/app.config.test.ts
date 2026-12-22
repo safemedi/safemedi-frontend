@@ -67,6 +67,21 @@ describe("app.config", () => {
     jest.resetModules();
   });
 
+  it("E2E는 별도 앱 ID를 사용하고 기존 Firebase 설정과 앱 링크를 가져오지 않는다", () => {
+    process.env.EXPO_PUBLIC_APP_ENV = "e2e";
+    process.env.GOOGLE_SERVICES_JSON = "/tmp/google-services.json";
+    const result = loadAppConfigModule().default(
+      createConfigContext(require("../../app.json").expo),
+    );
+    expect(result.android?.package).toBe("com.safemedi.e2e");
+    expect(result.ios?.bundleIdentifier).toBe("com.safemedi.e2e");
+    expect(result.android?.intentFilters).toEqual([]);
+    expect(result.ios?.associatedDomains).toEqual([]);
+    expect(result.android?.googleServicesFile).toBeUndefined();
+    expect(result.ios?.googleServicesFile).toBeUndefined();
+    expect(result.plugins).not.toContain("./plugins/withIosFirebase.js");
+  });
+
   it("기존 managed plugin을 제거하고 필요한 plugin을 추가한다", () => {
     process.env.EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY = "test-kakao-app-key";
     process.env.GOOGLE_SERVICES_JSON = "/tmp/google-services.json";

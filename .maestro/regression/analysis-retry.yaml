@@ -1,0 +1,18 @@
+appId: com.safemedi.e2e
+---
+- runFlow: ../common/reset.yaml
+- tapOn:
+    id: login-analysis
+- assertVisible: "0 / 1 완료"
+- tapOn:
+    id: tab-scan
+- tapOn: 갤러리
+- assertVisible: 복약 등록
+- tapOn: 성분 분석하기
+- assertVisible: 성분 분석 결과
+- assertVisible: ".*성분 분석 실패.*"
+- tapOn: 성분 분석 다시 시도
+- tapOn: 복약 등록 확정
+- assertVisible: 알레르기 주의
+- tapOn: 확인
+- assertVisible: "0 / 1 완료"

@@ -1,0 +1,16 @@
+appId: com.safemedi.e2e
+---
+- runFlow: ../common/reset.yaml
+- tapOn:
+    id: login-expired
+- assertVisible: "0 / 1 완료"
+- runFlow: ../common/take.yaml
+- tapOn:
+    text: "OK|확인"
+    optional: true
+- assertVisible:
+    id: login-kakao
+- stopApp
+- launchApp
+- assertVisible:
+    id: login-kakao

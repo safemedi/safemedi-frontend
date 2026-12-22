@@ -1,13 +1,13 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { Redirect } from "expo-router";
-import { Image, Pressable, useWindowDimensions, View } from "react-native";
+import { Button, Image, Pressable, useWindowDimensions, View } from "react-native";
 import { YStack } from "tamagui";
-
 import IntroContentImage from "@/assets/images/introContent.png";
 import KakaoButtonImage from "@/assets/images/kakaoLoginButton.png";
 import { AuthGateView } from "@/components/AuthGateView";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { palette } from "@/constants/design-tokens";
+import { testSession } from "@/constants/e2e";
 import { useAuthRouteState } from "@/hooks/useAuthRouteState";
 
 import { useLoginViewModel } from "./useLoginViewModel";
@@ -79,12 +79,30 @@ export function LoginScreen() {
             {isLoggingIn ? (
               <LoadingSpinner accessibilityLabel="로그인 진행 중" />
             ) : (
-              <Pressable onPress={handleLogin} accessibilityLabel="카카오 소셜로그인">
+              <Pressable
+                testID="login-kakao"
+                onPress={handleLogin}
+                accessibilityLabel="카카오 소셜로그인"
+              >
                 <Image source={KakaoButtonImage} style={{ width: 183, height: 45 }} />
               </Pressable>
             )}
           </View>
         </View>
+        {testSession && !isLoggingIn && (
+          <View
+            style={{ position: "absolute", top: 60, alignSelf: "center", backgroundColor: "white" }}
+          >
+            {(["signup", "failure", "analysis", "expired"] as const).map((scenario) => (
+              <Button
+                key={scenario}
+                title={scenario}
+                testID={`login-${scenario}`}
+                onPress={() => void handleKakaoLogin(scenario)}
+              />
+            ))}
+          </View>
+        )}
       </LinearGradient>
     </YStack>
   );

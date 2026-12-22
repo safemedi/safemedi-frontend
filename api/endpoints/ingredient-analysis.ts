@@ -8,6 +8,7 @@ import type {
   AnalyzeIngredientsResponse,
 } from "@/api/types";
 import { apiConfig } from "@/constants/api-config";
+import { testSession } from "@/constants/e2e";
 
 interface RiskPreset {
   readonly riskLevel: AnalysisRiskLevel;
@@ -213,7 +214,7 @@ export async function analyzePrescriptionIngredients(
       .json<AnalyzeIngredientsApiResponse>();
     return normalizeAnalyzeResponse(body, response);
   } catch (error) {
-    if (apiConfig.useMock) {
+    if (apiConfig.useMock && !testSession) {
       return createMockResponse(body);
     }
     throw error;

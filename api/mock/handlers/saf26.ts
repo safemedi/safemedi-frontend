@@ -2,6 +2,7 @@ import type { MockRegistry } from "@/api/mock/registry";
 import { mockState } from "@/api/mock/state";
 import { apiPaths } from "@/api/paths";
 import type { ExtractPrescriptionResponse } from "@/api/types/prescription-scan";
+import type { TutorialRegistrationBody } from "@/api/types/tutorial";
 import type { UpdateUserProfileBody } from "@/api/types/user";
 
 const SUPPORTED_PROVIDERS = new Set(["kakao", "naver"]);
@@ -153,13 +154,16 @@ export function registerSaf26Mocks(registry: MockRegistry): void {
           { status: 400 },
         );
       }
-      const body = ctx.jsonBody as { gender?: string; isPregnant?: boolean } | undefined;
+      const body = ctx.jsonBody as Partial<TutorialRegistrationBody> | undefined;
       if (!body || (body.gender !== "MALE" && body.gender !== "FEMALE")) {
         return Response.json(
           { code: "VAL_001", message: "성별 값이 올바르지 않습니다. (MALE, FEMALE만 허용)" },
           { status: 400 },
         );
       }
+      if (body.birthDate !== undefined) mockState.profile.birthDate = body.birthDate;
+      if (body.height !== undefined) mockState.profile.height = body.height;
+      if (body.weight !== undefined) mockState.profile.weight = body.weight;
       mockState.profile.isTutorialCompleted = true;
       mockState.profile.gender = body.gender === "FEMALE" ? "F" : "M";
       mockState.profile.isPregnant = body.gender === "FEMALE" && body.isPregnant === true;

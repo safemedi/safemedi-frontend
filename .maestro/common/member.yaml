@@ -1,0 +1,6 @@
+appId: com.safemedi.e2e
+---
+- runFlow: reset.yaml
+- tapOn:
+    id: login-kakao
+- assertVisible: "0 / 1 완료"

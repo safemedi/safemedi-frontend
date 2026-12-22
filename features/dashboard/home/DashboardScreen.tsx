@@ -89,6 +89,7 @@ export function DashboardScreen() {
         {!viewModel.isError ? (
           <>
             <AdherenceSummaryCard
+              isSynced={viewModel.isScheduleSynced}
               adherenceRate={viewModel.adherenceRate}
               adherenceSummaryText={viewModel.adherenceSummaryText}
             />

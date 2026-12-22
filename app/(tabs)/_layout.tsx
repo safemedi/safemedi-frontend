@@ -65,6 +65,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="dashboard"
           options={{
+            tabBarButtonTestID: "tab-dashboard",
             title: "대시보드",
             tabBarIcon: ({ color }) => (
               <MaterialCommunityIcons name="view-dashboard" size={24} color={color} />
@@ -74,6 +75,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="manage"
           options={{
+            tabBarButtonTestID: "tab-manage",
             title: "관리",
             tabBarIcon: ({ color }) => <Foundation name="graph-bar" size={24} color={color} />,
           }}
@@ -81,6 +83,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="scan"
           options={{
+            tabBarButtonTestID: "tab-scan",
             title: "",
             tabBarIconStyle: {
               marginTop: -25,
@@ -108,6 +111,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="profile"
           options={{
+            tabBarButtonTestID: "tab-profile",
             title: "프로필",
             tabBarIcon: ({ color }) => <Ionicons name="person-sharp" size={24} color={color} />,
           }}
