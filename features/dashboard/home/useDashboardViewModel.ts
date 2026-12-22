@@ -40,6 +40,7 @@ export interface DashboardRecentPrescriptionItem {
 }
 
 export interface DashboardViewModel {
+  readonly isScheduleSynced: boolean;
   readonly adherenceRate: number;
   readonly adherenceSummaryText: string;
   readonly scheduleRemainingCount: number;
@@ -272,6 +273,10 @@ export function useDashboardViewModel(): DashboardViewModel {
   };
 
   return {
+    isScheduleSynced:
+      takingPrescriptionIds.length === 0 &&
+      !todayScheduleQuery.isFetching &&
+      !todayScheduleQuery.isError,
     adherenceRate,
     adherenceSummaryText,
     scheduleRemainingCount,

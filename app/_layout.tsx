@@ -5,6 +5,7 @@ import { applicationId, nativeApplicationVersion, nativeBuildVersion } from "exp
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Platform } from "react-native";
+import { testSession } from "@/constants/e2e";
 import "react-native-reanimated";
 import { TamaguiProvider } from "tamagui";
 import { queryClient } from "@/api/query-client";
@@ -59,7 +60,7 @@ function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <ProfileSync />
-      <PushNotificationSync />
+      {!testSession && <PushNotificationSync />}
       <TamaguiProvider config={tamaguiConfig} defaultTheme="light">
         <ThemeProvider value={navigationLight}>
           <Stack>

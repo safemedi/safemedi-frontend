@@ -51,6 +51,14 @@ describe("useDashboardViewModel", () => {
     } as unknown as ReturnType<typeof usePrescriptionsQuery>);
   });
 
+  it("재조회 중에는 일정 동기화 완료를 표시하지 않는다", () => {
+    mockUseDashboardTodayMedicationSchedules.mockReturnValue({
+      isFetching: true,
+    } as unknown as ReturnType<typeof useDashboardTodayMedicationSchedules>);
+    const { result } = renderHook(() => useDashboardViewModel());
+    expect(result.current.isScheduleSynced).toBe(false);
+  });
+
   it("데이터가 없으면 기본값을 반환한다", () => {
     const { result } = renderHook(() => useDashboardViewModel());
 
@@ -500,15 +508,18 @@ describe("복약 연속 체크", () => {
     });
     expect(mockMutateAsync).toHaveBeenCalledTimes(2);
     expect(result.current.takingPrescriptionIds).toEqual([item.id, other.id]);
+    expect(result.current.isScheduleSynced).toBe(false);
     await act(async () => {
       finishFirst();
       await first;
     });
     expect(result.current.takingPrescriptionIds).toEqual([other.id]);
+    expect(result.current.isScheduleSynced).toBe(false);
     await act(async () => {
       finishSecond();
       await second;
     });
     expect(result.current.takingPrescriptionIds).toEqual([]);
+    expect(result.current.isScheduleSynced).toBe(true);
   });
 });

@@ -202,6 +202,7 @@ function createViewModel(overrides?: Partial<DashboardViewModel>): DashboardView
     ],
     healthTipTitle: "건강 팁",
     healthTipDescription: "충분한 물과 함께 복용하세요.",
+    isScheduleSynced: true,
     isLoading: false,
     isError: false,
     takingPrescriptionIds: [],

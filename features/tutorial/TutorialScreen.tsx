@@ -126,6 +126,7 @@ export function TutorialScreen() {
             </PillButton>
             <PillButton
               variant="solid"
+              testID={`tutorial-next-${step}`}
               accessibilityLabel={step === TOTAL_STEPS - 1 ? "튜토리얼 완료" : "다음 단계"}
               onPress={() => void goNext()}
               disabled={completeTutorial.isPending}

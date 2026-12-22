@@ -1,0 +1,8 @@
+appId: com.safemedi.e2e
+---
+- scrollUntilVisible:
+    element:
+      id: take-501
+    direction: DOWN
+- tapOn:
+    id: take-501

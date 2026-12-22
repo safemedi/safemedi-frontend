@@ -1,0 +1,33 @@
+appId: com.safemedi.e2e
+---
+- runFlow: ../common/member.yaml
+- tapOn:
+    id: tab-manage
+- tapOn: 복약 관리
+- scrollUntilVisible:
+    element: 타이레놀정 500mg 수정
+- tapOn: 타이레놀정 500mg 수정
+- scrollUntilVisible:
+    element:
+      id: edit-LUNCH
+- tapOn:
+    id: edit-LUNCH
+- scrollUntilVisible:
+    element: 수정 저장
+- tapOn: 수정 저장
+- assertVisible: "08:00, 13:00, 18:00, 22:00 복용"
+- tapOn:
+    id: tab-profile
+- scrollUntilVisible:
+    element:
+      id: logout-button
+- tapOn:
+    id: logout-button
+- assertVisible:
+    id: login-kakao
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: login-kakao
+    timeout: 30000

@@ -15,6 +15,7 @@ export type PillButtonProps = {
   children: ReactNode;
   disabled?: boolean;
   accessibilityLabel?: string;
+  testID?: string;
   leftElement?: ReactNode;
   rightElement?: ReactNode;
   flex?: number;
@@ -29,6 +30,7 @@ export function PillButton({
   children,
   disabled = false,
   accessibilityLabel,
+  testID,
   leftElement,
   rightElement,
   flex: flexGrow = 1,
@@ -42,6 +44,7 @@ export function PillButton({
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}

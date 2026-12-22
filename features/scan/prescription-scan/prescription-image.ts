@@ -1,9 +1,12 @@
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
+import { testSession } from "@/constants/e2e";
 
 export async function pickPrescriptionImage(source: "camera" | "gallery"): Promise<string | null> {
+  if (source === "gallery" && testSession) return testSession.pickGalleryImage();
   if (source === "camera") {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    const permission =
+      testSession?.cameraPermission ?? (await ImagePicker.requestCameraPermissionsAsync());
     if (!permission.granted) throw new Error("카메라 접근 권한이 필요합니다.");
   }
   const options: ImagePicker.ImagePickerOptions = {

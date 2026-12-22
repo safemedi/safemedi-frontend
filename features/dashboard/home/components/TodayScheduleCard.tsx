@@ -153,6 +153,7 @@ export function TodayScheduleCard({
                     {prescription.canMarkAsTaken ? (
                       <Pressable
                         accessibilityRole="button"
+                        testID={`take-${prescription.recordIds.join("-")}`}
                         accessibilityLabel={`${prescription.prescriptionTitle} 복약 완료`}
                         disabled={isTakeDisabled}
                         style={[styles.takeButton, isTakeDisabled && styles.takeButtonDisabled]}

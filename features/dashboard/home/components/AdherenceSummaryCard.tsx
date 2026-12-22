@@ -6,11 +6,13 @@ import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { palette } from "@/constants/design-tokens";
 
 interface AdherenceSummaryCardProps {
+  readonly isSynced?: boolean;
   readonly adherenceRate: number;
   readonly adherenceSummaryText: string;
 }
 
 export function AdherenceSummaryCard({
+  isSynced,
   adherenceRate,
   adherenceSummaryText,
 }: AdherenceSummaryCardProps) {
@@ -25,7 +27,12 @@ export function AdherenceSummaryCard({
           </View>
           <YStack gap={2}>
             <Text style={styles.title}>오늘의 복약 이행률</Text>
-            <Text style={styles.subtitle}>{adherenceSummaryText}</Text>
+            <Text
+              testID={isSynced ? "schedule-synced" : "schedule-syncing"}
+              style={styles.subtitle}
+            >
+              {adherenceSummaryText}
+            </Text>
           </YStack>
         </XStack>
         <Text style={styles.rate}>{adherenceRate}%</Text>

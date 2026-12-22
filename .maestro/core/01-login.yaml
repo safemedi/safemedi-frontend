@@ -1,0 +1,3 @@
+appId: com.safemedi.e2e
+---
+- runFlow: ../common/reset.yaml

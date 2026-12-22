@@ -59,16 +59,21 @@ function stripManagedPlugins(plugins: readonly PluginEntry[]): PluginEntry[] {
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
+  const e2e = process.env.EXPO_PUBLIC_APP_ENV === "e2e";
+  const appId = "com.safemedi.e2e";
   const existingPlugins = stripManagedPlugins((config.plugins ?? []) as PluginEntry[]);
   const existingInfoPlist = config.ios?.infoPlist ?? {};
 
   return {
     ...config,
-    name: config.name ?? DEFAULT_APP_NAME,
+    name: e2e ? "SafeMedi E2E" : (config.name ?? DEFAULT_APP_NAME),
+    ...(e2e ? { scheme: "safemedi-e2e" } : {}),
     slug: config.slug ?? DEFAULT_APP_SLUG,
     ios: {
       ...config.ios,
-      googleServicesFile: GOOGLE_SERVICES_PLIST,
+      ...(e2e
+        ? { bundleIdentifier: appId, associatedDomains: [] }
+        : { googleServicesFile: GOOGLE_SERVICES_PLIST }),
       entitlements: {
         ...config.ios?.entitlements,
         "aps-environment":
@@ -83,7 +88,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       ...config.android,
-      ...(GOOGLE_SERVICES_JSON ? { googleServicesFile: GOOGLE_SERVICES_JSON } : {}),
+      ...(e2e
+        ? { package: appId, intentFilters: [] }
+        : GOOGLE_SERVICES_JSON
+          ? { googleServicesFile: GOOGLE_SERVICES_JSON }
+          : {}),
     },
     plugins: [
       "./plugins/withIosNetworkSessionFix.js",
@@ -91,7 +100,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "./plugins/withAndroidR8Optimization.js",
       "./plugins/withSentryPrivacy.js",
       ...existingPlugins,
-      "./plugins/withIosFirebase.js",
+      ...(e2e ? [] : ["./plugins/withIosFirebase.js"]),
       "./plugins/withIosPodDeploymentTarget.js",
       [
         KAKAO_LOGIN_PLUGIN_NAME,

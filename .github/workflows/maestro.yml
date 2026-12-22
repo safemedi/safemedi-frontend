@@ -1,0 +1,80 @@
+name: Maestro Mock
+on:
+  push:
+    branches: [dev, release, "release/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(github.ref == 'refs/heads/dev' && '["android"]' || '["android","ios"]') }}
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-15' || 'ubuntu-latest' }}
+    environment: preview
+    timeout-minutes: 100
+    env:
+      SUITE: ${{ github.ref == 'refs/heads/dev' && 'core' || 'regression' }}
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+      - run: yarn install --frozen-lockfile
+      - name: Build Mock and download artifact
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas build --platform ${{ matrix.platform }} --profile e2e --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+          url=$(jq -er '(if type == "array" then .[0] else . end) | select(.status == "FINISHED") | .artifacts.buildUrl' "$RUNNER_TEMP/build.json")
+          curl -fsSL "$url" -o "$RUNNER_TEMP/mock"
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o "$RUNNER_TEMP/maestro.zip"
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Enable KVM
+        if: matrix.platform == 'android'
+        run: sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+      - name: Android Mock
+        if: matrix.platform == 'android'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            cp "$RUNNER_TEMP/mock" "$RUNNER_TEMP/mock.apk"
+            adb install "$RUNNER_TEMP/mock.apk"
+            bash .maestro/run.sh "$SUITE"
+      - name: iOS Mock
+        if: matrix.platform == 'ios'
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl bootstatus "$id" -b
+          mkdir "$RUNNER_TEMP/app"
+          tar -xzf "$RUNNER_TEMP/mock" -C "$RUNNER_TEMP/app"
+          xcrun simctl install "$id" "$(find "$RUNNER_TEMP/app" -name '*.app' -prune -print -quit)"
+          bash .maestro/run.sh "$SUITE"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: mock-failure-${{ matrix.platform }}
+          path: ${{ runner.temp }}/mock-failure/
+          if-no-files-found: ignore
+          retention-days: 3

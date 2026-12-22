@@ -1,0 +1,13 @@
+appId: com.safemedi.e2e
+---
+- runFlow: ../common/reset.yaml
+- tapOn:
+    id: login-failure
+- tapOn:
+    id: tab-scan
+- tapOn: 촬영하기
+- assertVisible: 카메라 접근 권한이 필요합니다.
+- tapOn: 확인
+- tapOn: 갤러리
+- assertVisible: 사진 분석 실패
+- tapOn: 확인

@@ -1,0 +1,46 @@
+appId: com.safemedi.e2e
+---
+- runFlow: ../common/reset.yaml
+- tapOn:
+    id: login-signup
+- scrollUntilVisible:
+    element:
+      id: health-birth
+- tapOn:
+    id: health-birth
+- eraseText
+- inputText: "950101"
+- tapOn: 기본 건강 정보
+- scrollUntilVisible:
+    element:
+      id: health-height
+- tapOn:
+    id: health-height
+- eraseText
+- inputText: "170"
+- tapOn: 기본 건강 정보
+- scrollUntilVisible:
+    element:
+      id: health-weight
+- tapOn:
+    id: health-weight
+- eraseText
+- inputText: "65"
+- tapOn: 기본 건강 정보
+- tapOn:
+    id: tutorial-next-0
+- tapOn:
+    id: tutorial-next-1
+- tapOn:
+    id: tutorial-next-2
+- tapOn:
+    id: tutorial-next-3
+- assertVisible: "0 / 1 완료"
+- tapOn:
+    id: tab-profile
+- scrollUntilVisible:
+    element: 건강 정보 상세보기
+- tapOn: 건강 정보 상세보기
+- assertVisible: "1995[.]01[.]01"
+- assertVisible: "170 cm"
+- assertVisible: "65 kg"

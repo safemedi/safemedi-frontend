@@ -1,0 +1,8 @@
+appId: com.safemedi.e2e
+---
+- assertVisible: "0 / 1 완료"
+- tapOn:
+    id: tab-manage
+- tapOn: 복약 관리
+- scrollUntilVisible:
+    element: 테스트 처방전 처방전 이름 수정

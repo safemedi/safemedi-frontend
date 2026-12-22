@@ -1,0 +1,10 @@
+appId: com.safemedi.e2e
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-kakao
+    timeout: 30000
+- assertVisible:
+    id: login-signup

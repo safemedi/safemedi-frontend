@@ -13,7 +13,9 @@ function parseBool(value: string | undefined, defaultValue: boolean): boolean {
 
 export const apiConfig = {
   /** mock 모드일 때 네트워크 대신 등록된 mock 핸들러로 응답 */
-  useMock: parseBool(process.env.EXPO_PUBLIC_USE_MOCK_API, false),
+  useMock:
+    process.env.EXPO_PUBLIC_APP_ENV !== "production" &&
+    parseBool(process.env.EXPO_PUBLIC_USE_MOCK_API, false),
 
   /** RN fetch 이슈 우회가 필요할 때만 네이티브에서 XHR transport 사용 */
   useXhrFetch: parseBool(process.env.EXPO_PUBLIC_USE_XHR_FETCH, false),
