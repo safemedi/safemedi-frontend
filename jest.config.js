@@ -16,7 +16,7 @@ module.exports = {
     "!<rootDir>/tests/**",
     "!<rootDir>/babel.config.js",
     "!<rootDir>/metro.config.js",
-    "!<rootDir>/jest.config.js",
+    "!<rootDir>/jest*.config.js",
     "!<rootDir>/tamagui.config.ts",
   ],
   coverageReporters: ["text-summary", "lcov", "json-summary"],

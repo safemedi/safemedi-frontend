@@ -249,7 +249,7 @@ Android 내부 배포는 APK, 스토어 배포용 빌드는 AAB를 생성합니�
 - PR·머지 전 `yarn lint`와 `yarn test`를 실행합니다.
 - 테스트는 대상 코드 옆의 `__tests__/` 또는 `*.test.ts(x)`에 작성합니다.
 - 화면부터 HTTP 요청까지 검증하는 파일은 `*.integration.test.ts(x)`로 명명합니다. 나머지 Jest 파일은 단위 테스트 명령에 포함됩니다. 기존에 쿼리나 ViewModel을 모킹한 화면 테스트도 이 그룹에 속합니다.
-- [대시보드 예제](features/dashboard/home/__tests__/DashboardScreen.integration.test.tsx)만 실행하려면 `yarn test --runInBand DashboardScreen.integration`을 사용합니다.
+- [대시보드 예제](features/dashboard/home/__tests__/DashboardScreen.integration.test.tsx)만 실행하려면 `yarn test:integration DashboardScreen`을 사용합니다. 같은 화면의 단위 테스트는 `yarn test:unit DashboardScreen`으로 실행합니다.
 
 통합 테스트에서는 `tests/test-utils/integration`의 도우미를 사용합니다.
 

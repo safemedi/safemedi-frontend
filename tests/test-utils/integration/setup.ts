@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { cleanup } from "@testing-library/react-native";
 import { queryClient } from "@/api/query-client";
+import { useIngredientAnalysisStore } from "@/features/scan/ingredient-analysis/useIngredientAnalysisStore";
+import { usePrescriptionDraftStore } from "@/features/scan/prescription-scan/usePrescriptionDraftStore";
 import { useInvitationNavigationStore } from "@/stores/invitationNavigationStore";
 import { useSessionStore } from "@/stores/sessionStore";
 import { useUserStore } from "@/stores/userStore";
@@ -28,6 +30,8 @@ afterEach(async () => {
   useSessionStore.setState(useSessionStore.getInitialState(), true);
   useUserStore.setState(useUserStore.getInitialState(), true);
   useInvitationNavigationStore.setState(useInvitationNavigationStore.getInitialState(), true);
+  usePrescriptionDraftStore.setState(usePrescriptionDraftStore.getInitialState(), true);
+  useIngredientAnalysisStore.setState(useIngredientAnalysisStore.getInitialState(), true);
   await AsyncStorage.clear();
   jest.useRealTimers();
   jest.clearAllMocks();
