@@ -1,4 +1,4 @@
-import { baseUrl, respond } from "./http";
+import { baseUrl, deferredReply, resetHttp, respond } from "./http";
 
 const path = "/test";
 const url = baseUrl + path;
@@ -30,4 +30,26 @@ it.each([204, 205, 304])("%i 응답은 등록된 본문을 무시한다", async 
   expect(response.status).toBe(status);
   expect(response.body).toBeNull();
   expect(await response.text()).toBe("");
+});
+
+it("보류한 응답을 해제하기 전에 요청을 취소하면 즉시 거절한다", async () => {
+  jest.useFakeTimers();
+  const reply = deferredReply({ body: {}, delayMs: 1000 });
+  respond("GET", path, reply.handler);
+  const controller = new AbortController();
+  const response = fetch(url, { signal: controller.signal });
+  controller.abort();
+  await expect(response).rejects.toMatchObject({ name: "AbortError" });
+  reply.release();
+  await Promise.resolve();
+  expect(jest.getTimerCount()).toBe(0);
+});
+
+it("HTTP 초기화 시 해제되지 않은 모든 응답 대기를 취소한다", async () => {
+  respond("GET", path, deferredReply({ body: {} }).handler);
+  const responses = [fetch(url), fetch(url)];
+  resetHttp();
+  await Promise.all(
+    responses.map((response) => expect(response).rejects.toMatchObject({ name: "AbortError" })),
+  );
 });
