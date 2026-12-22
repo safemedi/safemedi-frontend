@@ -17,6 +17,8 @@
     "eas:android:preview:clean": "eas build -p android --profile preview --clear-cache",
     "eas:android:production": "eas build -p android --profile production",
     "test": "jest",
+    "test:unit": "jest --testPathPattern=\"^(?!.*[.]integration[.]test[.]).*$\"",
+    "test:integration": "jest --testPathPattern=\"[.]integration[.]test[.]\"",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
