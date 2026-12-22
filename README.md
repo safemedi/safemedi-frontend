@@ -256,6 +256,7 @@ Android 내부 배포는 APK, 스토어 배포용 빌드는 AAB를 생성합니�
 1. `createFixtures()`로 새 데이터를 만들고 필요한 사용자와 토큰을 실제 Zustand 저장소에 설정합니다.
 2. `respond("GET", "/api/v1/prescriptions", { body: { prescriptions: [] }, delayMs: 30 })`처럼 화면이 요청하는 모든 경로를 등록합니다. 메서드와 쿼리 문자열까지 일치해야 합니다. 기본 상태는 200이며 오류는 `status: 400` 등으로 지정합니다. 5xx에서는 ky 자체 재시도가 발생할 수 있습니다.
 3. `renderWithProviders(<DashboardScreen />)`로 렌더링하고 비동기 결과를 `findByText` 등으로 확인합니다. 렌더마다 새 QueryClient를 사용하고 Query와 Mutation의 자동 재시도를 끕니다.
+4. ViewModel을 직접 검증하려면 `renderViewModel(useDashboardViewModel)`을 사용합니다. 여러 화면이 같은 캐시를 사용해야 할 때는 첫 렌더의 `client`를 두 번째 인자로 전달합니다. 낙관적 변경은 `deferredReply(reply)`의 `handler`를 응답으로 등록하고, 중간 상태를 확인한 뒤 `release()`로 응답을 전달합니다.
 
 Jest가 통합 테스트에서만 앱의 fetch를 교체합니다. 미등록 요청은 외부로 보내지 않으며 앱에서 오류를 처리해도 테스트가 실패합니다. 각 테스트가 끝나면 화면을 언마운트하고 캐시, 세션, 저장소, 지연 응답, 요청 기록과 핸들러를 비운 뒤 실제 타이머로 복원합니다.
 

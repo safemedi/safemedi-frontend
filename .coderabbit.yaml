@@ -10,7 +10,7 @@ tone_instructions: >
 
 reviews:
   profile: chill # chill=가벼운 피드백 / assertive=세밀·다량 피드백
-  request_changes_workflow: true # true면 pre-merge 실패 시 GitHub "Changes requested" 요청
+  request_changes_workflow: false # GitHub 변경 요청 없이 리뷰 의견만 남김
   high_level_summary: true # 변경 사항 고수준 요약 생성
   high_level_summary_in_walkthrough: true # 요약을 PR 본문이 아닌 walkthrough 댓글 상단에 표시
   high_level_summary_placeholder: '@coderabbitai summary'  # 본문 placeholder (in_walkthrough 사용 시 미사용)
@@ -76,12 +76,15 @@ reviews:
         UI 색상·간격은 하드코딩 대신 design-tokens 사용 권장.
 
   auto_review:
-    enabled: true 
-    auto_incremental_review: true 
-    auto_pause_after_reviewed_commits: 0
-    ignore_title_keywords: []      
-    labels: []                     
-    drafts: false 
+    enabled: true
+    auto_incremental_review: false # 추가 푸시 후 재리뷰는 @coderabbitai review로 요청
+    auto_pause_after_reviewed_commits: 1
+    ignore_title_keywords:
+      - "WIP"
+      - "wip"
+      - "chore"
+    labels: []
+    drafts: false
     base_branches:
       - "dev"
 
