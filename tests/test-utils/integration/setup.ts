@@ -18,8 +18,13 @@ jest.mock("@/constants/api-config", () => ({
   },
 }));
 jest.mock("@sentry/react-native", () => ({ captureException: jest.fn() }));
-jest.mock("expo-router", () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock("expo-router", () => ({
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
+}));
 jest.mock("@react-navigation/native", () => ({
+  usePreventRemove: jest.fn(),
+  useIsFocused: () => true,
   useFocusEffect: (effect: () => void) => require("react").useEffect(effect, [effect]),
 }));
 

@@ -4,13 +4,24 @@ interface Reply {
   body: unknown;
 }
 
+type Handler = Reply | (() => Reply | Promise<Reply>);
+
+// 낙관적 변경과 재조회 결과를 응답 시간에 의존하지 않고 따로 검증한다.
+export function deferredReply(reply: Reply) {
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { handler: () => ready.then(() => reply), release };
+}
+
 export const baseUrl = "https://integration.invalid";
-const handlers = new Map<string, Reply>();
+const handlers = new Map<string, Handler>();
 const unexpected: string[] = [];
 export const requests: Request[] = [];
 const pending = new Set<() => void>();
 
-export function respond(method: string, path: string, reply: Reply) {
+export function respond(method: string, path: string, reply: Handler) {
   handlers.set(`${method} ${baseUrl}${path}`, reply);
 }
 
@@ -20,7 +31,8 @@ export const testFetch: typeof fetch = async (input, init) => {
   if (signal.aborted) throw new DOMException("취소", "AbortError");
   requests.push(request);
   const key = `${request.method} ${request.url}`;
-  const reply = handlers.get(key);
+  const handler = handlers.get(key);
+  const reply = typeof handler === "function" ? await handler() : handler;
   if (!reply) {
     unexpected.push(key);
     throw new Error(`등록되지 않은 요청 ${key}`);

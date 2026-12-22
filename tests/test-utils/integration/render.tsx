@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react-native";
+import { render, renderHook } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { TamaguiProvider } from "tamagui";
@@ -10,7 +10,7 @@ export function clearClients() {
   for (const client of clients) client.clear();
   clients.clear();
 }
-export function renderWithProviders(ui: ReactElement) {
+function createClient() {
   const client = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: Infinity },
@@ -18,6 +18,22 @@ export function renderWithProviders(ui: ReactElement) {
     },
   });
   clients.add(client);
+  return client;
+}
+
+export function renderViewModel<T>(hook: () => T, client = createClient()) {
+  return {
+    client,
+    ...renderHook(hook, {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    }),
+  };
+}
+
+export function renderWithProviders(ui: ReactElement) {
+  const client = createClient();
   return {
     ...render(ui, {
       wrapper: ({ children }) => (
