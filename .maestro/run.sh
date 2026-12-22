@@ -34,7 +34,7 @@ report_failure() {
         next
       }
       /COMPLETED|FAILED|SKIPPED/ {
-        if (!match($0, /Launch app|Stop app|Assert that|Tap on|Scroll|Wait until|Input text|Erase text|Hide keyboard|Run/)) next
+        if (!match($0, /Launch app|Stop app|Assert that|Tap on|Scroll|Wait until|Input text|Erase text|Hide [Kk]eyboard|Run/)) next
         command = substr($0,RSTART,RLENGTH)
         target = ""
         for (id in ids) if (index($0,id)) target = " id=" id
@@ -42,9 +42,15 @@ report_failure() {
       }' common/*.yaml "$flow" "$output/console"
     grep -Eio 'Assertion is false|Element not found|Unable to find|timed out|No devices found|Not enough devices connected|Unable to launch app|No device available|Connection refused|Failed to launch|driver error' "$output/console" | head -5 || true
   } | tee "$dest/steps.log"
-  find "$output" -type f -name 'screenshot*.png' -exec cp {} "$dest/" \;
+  # Maestro 2.14 stores failures under <flow>/screenshots/step-<number>-<command>.png.
+  find "$output" -type f \( -path '*/screenshots/step-*.png' -o -name 'screenshot*.png' \) \
+    -exec cp {} "$dest/failure.png" \; -quit
 }
 
+runner=(maestro)
+if [[ -n ${MAESTRO_DEVICE_ID:-} ]]; then
+  runner+=(--device "$MAESTRO_DEVICE_ID")
+fi
 maestro check-syntax common/*.yaml core/*.yaml regression/*.yaml
 failures=0
 total=0
@@ -52,7 +58,10 @@ for flow in "${flows[@]}"; do
   total=$((total+1))
   echo "[$total/${#flows[@]}] Running $flow"
   output=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/maestro.XXXXXXXX")
-  if ! maestro test --no-ansi --test-output-dir "$output" --debug-output "$output" "$flow" >"$output/console" 2>&1; then
+  if "${runner[@]}" test --no-ansi --test-output-dir "$output" --debug-output "$output" "$flow" >"$output/console" 2>&1; then
+    echo "PASS $flow"
+  else
+    echo "FAIL $flow" >&2
     failures=$((failures+1))
     report_failure "$flow" "$output" "${RUNNER_TEMP:-/tmp}/mock-failure/$total-${flow##*/}"
     if [[ $suite == core ]]; then break; fi

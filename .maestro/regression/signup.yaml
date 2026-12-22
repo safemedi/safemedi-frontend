@@ -10,7 +10,7 @@ appId: com.safemedi.e2e
     id: health-birth
 - eraseText
 - inputText: "950101"
-- hideKeyboard
+- tapOn: 기본 건강 정보
 - scrollUntilVisible:
     element:
       id: health-height
@@ -18,7 +18,7 @@ appId: com.safemedi.e2e
     id: health-height
 - eraseText
 - inputText: "170"
-- hideKeyboard
+- tapOn: 기본 건강 정보
 - scrollUntilVisible:
     element:
       id: health-weight
@@ -26,7 +26,7 @@ appId: com.safemedi.e2e
     id: health-weight
 - eraseText
 - inputText: "65"
-- hideKeyboard
+- tapOn: 기본 건강 정보
 - tapOn:
     id: tutorial-next-0
 - tapOn:
