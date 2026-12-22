@@ -14,7 +14,9 @@ jobs:
       matrix:
         platform: ${{ fromJSON(github.ref == 'refs/heads/dev' && '["android"]' || '["android","ios"]') }}
     runs-on: ${{ matrix.platform == 'ios' && 'macos-15' || 'ubuntu-latest' }}
-    environment: preview
+    environment: 
+      name: preview
+      deployment: false
     timeout-minutes: 100
     env:
       SUITE: ${{ github.ref == 'refs/heads/dev' && 'core' || 'regression' }}
