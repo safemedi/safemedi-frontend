@@ -16,6 +16,8 @@ export function respond(method: string, path: string, reply: Reply) {
 
 export const testFetch: typeof fetch = async (input, init) => {
   const request = input instanceof Request && !init ? input : new Request(input, init);
+  const { signal } = request;
+  if (signal.aborted) throw new DOMException("취소", "AbortError");
   requests.push(request);
   const key = `${request.method} ${request.url}`;
   const reply = handlers.get(key);
@@ -26,18 +28,26 @@ export const testFetch: typeof fetch = async (input, init) => {
   if (reply.delayMs) {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => {
-        pending.delete(cancel);
+        cleanup();
         resolve();
       }, reply.delayMs);
-      function cancel() {
+      function cleanup() {
         clearTimeout(timer);
+        signal.removeEventListener("abort", cancel);
+        pending.delete(cancel);
+      }
+      function cancel() {
+        cleanup();
         reject(new DOMException("취소", "AbortError"));
       }
       pending.add(cancel);
+      signal.addEventListener("abort", cancel, { once: true });
     });
   }
-  return new Response(reply.status === 204 ? null : JSON.stringify(reply.body), {
-    status: reply.status ?? 200,
+  const status = reply.status ?? 200;
+  const body = [204, 205, 304].includes(status) ? null : JSON.stringify(reply.body);
+  return new Response(body, {
+    status,
     headers: { "Content-Type": "application/json" },
   });
 };
