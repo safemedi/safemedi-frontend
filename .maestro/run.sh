@@ -19,7 +19,7 @@ if [[ $suite == regression ]]; then
 fi
 
 report_failure() {
-  local flow=$1 output=$2 dest=$3
+  local flow=$1 output=$2 dest=$3 exit_code=$4
   if [[ ${GITHUB_ACTIONS:-} != true ]]; then
     echo "Maestro failure: $output/console" >&2
     return
@@ -28,6 +28,7 @@ report_failure() {
   # Never copy raw Maestro logs. Only emit command categories and IDs from the flows.
   {
     echo "$flow"
+    echo "Maestro exit code: $exit_code"
     awk '
       FILENAME != ARGV[ARGC-1] {
         if ($1 == "id:" && $2 ~ /^[a-zA-Z0-9_-]+$/) ids[$2] = 1
@@ -40,7 +41,9 @@ report_failure() {
         for (id in ids) if (index($0,id)) target = " id=" id
         print ++n, command target, ($0 ~ /FAILED/ ? "failed" : ($0 ~ /SKIPPED/ ? "skipped" : "passed"))
       }' common/*.yaml "$flow" "$output/console"
-    grep -Eio 'Assertion is false|Element not found|Unable to find|timed out|No devices found|Not enough devices connected|Unable to launch app|No device available|Connection refused|Failed to launch|driver error' "$output/console" | head -5 || true
+    if ! grep -Eio -m 5 "Couldn't hide the keyboard|Assertion is false|Element not found|Unable to find|timed out|No devices found|Not enough devices connected|Unable to launch app|No device available|Connection refused|Failed to launch|driver error" "$output/console"; then
+      echo "Unclassified Maestro failure"
+    fi
   } | tee "$dest/steps.log"
   # Maestro 2.14 stores failures under <flow>/screenshots/step-<number>-<command>.png.
   find "$output" -type f \( -path '*/screenshots/step-*.png' -o -name 'screenshot*.png' \) \
@@ -61,9 +64,10 @@ for flow in "${flows[@]}"; do
   if "${runner[@]}" test --no-ansi --test-output-dir "$output" --debug-output "$output" "$flow" >"$output/console" 2>&1; then
     echo "PASS $flow"
   else
+    exit_code=$?
     echo "FAIL $flow" >&2
     failures=$((failures+1))
-    report_failure "$flow" "$output" "${RUNNER_TEMP:-/tmp}/mock-failure/$total-${flow##*/}"
+    report_failure "$flow" "$output" "${RUNNER_TEMP:-/tmp}/mock-failure/$total-${flow##*/}" "$exit_code"
     if [[ $suite == core ]]; then break; fi
   fi
 done

@@ -10,4 +10,4 @@ appId: com.safemedi.e2e
 - tapOn: 복약 등록 확정
 - assertVisible: 알레르기 주의
 - tapOn: 확인
-- assertVisible: "0 / 1 완료"
+- runFlow: ../common/verify-registration.yaml

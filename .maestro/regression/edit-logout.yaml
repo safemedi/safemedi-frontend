@@ -25,3 +25,9 @@ appId: com.safemedi.e2e
     id: logout-button
 - assertVisible:
     id: login-kakao
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: login-kakao
+    timeout: 30000
