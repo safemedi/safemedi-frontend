@@ -36,3 +36,9 @@ jest.spyOn(console, "error").mockImplementation((...args) => {
   }
   originalError(...args);
 });
+
+if (/\.integration\.test\./i.test(expect.getState().testPath ?? "")) {
+  // api/client는 모듈 로드 시 fetch를 바인딩한다.
+  globalThis.fetch = require("./tests/test-utils/integration/http").testFetch;
+  require("./tests/test-utils/integration/setup");
+}
