@@ -1,13 +1,14 @@
 import type { FirebaseMessagingTypes } from "@react-native-firebase/messaging";
+import { Platform } from "react-native";
 
 type MessagingModule = typeof import("@react-native-firebase/messaging");
 
-// Android와 Firebase가 없는 이전 개발 빌드에서 모듈을 미리 초기화하지 않는다.
+// Firebase가 없는 이전 개발 빌드에서 모듈을 미리 초기화하지 않는다.
 function loadMessaging(): MessagingModule {
   return require("@react-native-firebase/messaging") as MessagingModule;
 }
 
-export function isIosFcmAvailable(): boolean {
+export function isFcmAvailable(): boolean {
   try {
     loadMessaging().getMessaging();
     return true;
@@ -16,7 +17,7 @@ export function isIosFcmAvailable(): boolean {
   }
 }
 
-export async function requestIosFcmPermission(): Promise<boolean> {
+export async function requestFcmPermission(): Promise<boolean> {
   const api = loadMessaging();
   const status = await api.requestPermission(api.getMessaging());
   return (
@@ -26,26 +27,28 @@ export async function requestIosFcmPermission(): Promise<boolean> {
   );
 }
 
-export async function getIosFcmToken(): Promise<string> {
+export async function getFcmToken(): Promise<string> {
   const api = loadMessaging();
   const messaging = api.getMessaging();
-  if (!messaging.isDeviceRegisteredForRemoteMessages) {
+  if (Platform.OS === "ios" && !messaging.isDeviceRegisteredForRemoteMessages) {
     await api.registerDeviceForRemoteMessages(messaging);
   }
   return api.getToken(messaging);
 }
 
-export function subscribeIosFcmTokenRefresh(listener: (token: string) => void): () => void {
+export function subscribeFcmTokenRefresh(listener: (token: string) => void): () => void {
   const api = loadMessaging();
   return api.onTokenRefresh(api.getMessaging(), listener);
 }
 
-export function subscribeIosFcmMessage(listener: () => void): () => void {
+export function subscribeFcmMessage(
+  listener: (message: FirebaseMessagingTypes.RemoteMessage) => void,
+): () => void {
   const api = loadMessaging();
   return api.onMessage(api.getMessaging(), listener);
 }
 
-export function subscribeIosFcmResponse(listener: () => void): () => void {
+export function subscribeFcmResponse(listener: () => void): () => void {
   const api = loadMessaging();
   const messaging = api.getMessaging();
   let isActive = true;

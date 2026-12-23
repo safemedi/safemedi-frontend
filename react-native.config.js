@@ -1,6 +1,5 @@
-// Android는 expo-notifications를 사용하고, E2E는 두 플랫폼 모두 푸시를 사용하지 않는다.
-const platforms =
-  process.env.EXPO_PUBLIC_APP_ENV === "e2e" ? { android: null, ios: null } : { android: null };
+// E2E 빌드에서만 Firebase 모듈을 제외한다.
+const platforms = process.env.EXPO_PUBLIC_APP_ENV === "e2e" ? { android: null, ios: null } : {};
 
 module.exports = {
   dependencies: {

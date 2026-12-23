@@ -1,10 +1,13 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import { router } from "expo-router";
+import { AppState } from "react-native";
 import { useFamilyTodayMedicationSchedules } from "@/api/queries/dashboard";
 import { FamilyTodayMedicationsScreen } from "@/features/family/today-medications/FamilyTodayMedicationsScreen";
 import { measureScreenRender } from "@/tests/measureScreenRender";
 
-const mockRefetch = jest.fn();
+let mockFocused = true;
+jest.mock("@react-navigation/native", () => ({ useIsFocused: () => mockFocused }));
+const mockRefetch = jest.fn().mockResolvedValue(undefined);
 let mockFamilyId: string | string[] | undefined = "12";
 jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ familyId: mockFamilyId, name: "김영희" }),
@@ -34,6 +37,7 @@ function setQuery(overrides: Record<string, unknown> = {}) {
       summary: { completedCount: 1, totalCount: 5, completionRate: 20 },
       schedules,
     },
+    isEnabled: true,
     isLoading: false,
     isError: false,
     isRefetching: false,
@@ -45,12 +49,13 @@ describe("가족 오늘 복약 화면", () => {
   measureScreenRender("FamilyTodayMedicationsScreen", FamilyTodayMedicationsScreen);
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFocused = true;
     mockFamilyId = "12";
     setQuery();
   });
   it("선택한 가족의 요약과 모든 복약 상태를 표시한다", () => {
     const screen = render(<FamilyTodayMedicationsScreen />);
-    expect(mockQuery).toHaveBeenCalledWith(12);
+    expect(mockQuery).toHaveBeenCalledWith(12, true);
     expect(screen.getByText("김영희님의 오늘 복약")).toBeTruthy();
     expect(screen.getByText("오늘 복약 이행률 20%")).toBeTruthy();
     for (const label of ["복용 완료", "복용 필요", "대기", "미복용", "건너뜀"]) {
@@ -65,10 +70,12 @@ describe("가족 오늘 복약 화면", () => {
       params: { familyId: "12" },
     });
   });
-  it("조회 실패 시 다시 시도할 수 있다", () => {
+  it("조회 실패 시 다시 시도할 수 있다", async () => {
     setQuery({ isError: true });
     const screen = render(<FamilyTodayMedicationsScreen />);
-    fireEvent.press(screen.getByText("다시 시도"));
+    await act(async () => {
+      fireEvent.press(screen.getByText("다시 시도"));
+    });
     expect(mockRefetch).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("처방전 1")).toBeNull();
     expect(screen.getByLabelText("가족의 의료진 제공용 건강정보 보기")).toBeTruthy();
@@ -108,6 +115,34 @@ describe("가족 오늘 복약 화면", () => {
     expect(
       render(<FamilyTodayMedicationsScreen />).getByText("가족 정보를 확인할 수 없습니다."),
     ).toBeTruthy();
-    expect(mockQuery).toHaveBeenCalledWith(undefined);
+    expect(mockQuery).toHaveBeenCalledWith(undefined, true);
+  });
+
+  it("화면이 가려지면 자동 조회를 중지하고 복귀하면 재개한다", () => {
+    mockFocused = false;
+    const screen = render(<FamilyTodayMedicationsScreen />);
+    expect(mockQuery).toHaveBeenLastCalledWith(12, false);
+    mockFocused = true;
+    screen.rerender(<FamilyTodayMedicationsScreen />);
+    expect(mockQuery).toHaveBeenLastCalledWith(12, true);
+  });
+
+  it("백그라운드에서는 조회를 중단하고 활성화 시 재개한다", () => {
+    const spy = jest.mocked(AppState.addEventListener);
+    const screen = render(<FamilyTodayMedicationsScreen />);
+    const change = spy.mock.calls.find(([event]) => event === "change")?.[1];
+    act(() => change?.("background"));
+    expect(mockQuery).toHaveBeenLastCalledWith(12, false);
+    act(() => change?.("active"));
+    expect(mockQuery).toHaveBeenLastCalledWith(12, true);
+    screen.unmount();
+  });
+  it("네트워크 오류에는 기존 데이터를 유지하고 권한 오류에는 숨긴다", () => {
+    setQuery({ isError: true, error: new TypeError("Network request failed") });
+    const screen = render(<FamilyTodayMedicationsScreen />);
+    expect(screen.getByText("오늘 복약 이행률 20%")).toBeTruthy();
+    setQuery({ isError: true, error: { response: { status: 403 } } });
+    screen.rerender(<FamilyTodayMedicationsScreen />);
+    expect(screen.queryByText("오늘 복약 이행률 20%")).toBeNull();
   });
 });

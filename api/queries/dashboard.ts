@@ -26,14 +26,14 @@ export function useDashboardTodayMedicationSchedules() {
   });
 }
 
-export function useFamilyTodayMedicationSchedules(familyId?: number) {
+export function useFamilyTodayMedicationSchedules(familyId?: number, active = true) {
   const accessToken = useSessionStore((state) => state.accessToken);
   const hasValidFamilyId = familyId !== undefined && Number.isSafeInteger(familyId) && familyId > 0;
 
   return useQuery({
     queryKey: queryKeys.family.todayMedicationSchedules(familyId),
-    enabled: !!accessToken && hasValidFamilyId,
-    staleTime: STALE_MS,
+    enabled: active && !!accessToken && hasValidFamilyId,
+    staleTime: 0,
     queryFn: () => {
       if (!hasValidFamilyId) throw new Error("유효하지 않은 가족 ID입니다.");
       return fetchTodayMedicationSchedules(familyId);
