@@ -1,8 +1,13 @@
 name: Maestro Mock
 on:
   push:
-    branches: [dev, release, "release/**"]
+    branches: [release, "release/**"]
   workflow_dispatch:
+    inputs:
+      clear_cache:
+        description: Clear EAS build cache
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,9 +46,22 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
-          eas build --platform ${{ matrix.platform }} --profile e2e --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+          eas build --platform ${{ matrix.platform }} --profile e2e ${{ inputs.clear_cache && '--clear-cache' || '' }} --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
           url=$(jq -er '(if type == "array" then .[0] else . end) | select(.status == "FINISHED") | .artifacts.buildUrl' "$RUNNER_TEMP/build.json")
           curl -fsSL "$url" -o "$RUNNER_TEMP/mock"
+      - name: Verify Android E2E mock bundle
+        if: matrix.platform == 'android'
+        run: |
+          bundle="$RUNNER_TEMP/index.android.bundle"
+          if ! unzip -p "$RUNNER_TEMP/mock" assets/index.android.bundle > "$bundle"; then
+            echo "::error::Cannot extract assets/index.android.bundle from the EAS APK"
+            exit 1
+          fi
+          # The test session in api/mock/e2e.ts returns this token.
+          if ! LC_ALL=C grep -aFq 'maestro-local' "$bundle"; then
+            echo "::error::E2E mock session marker missing from APK. Check Metro resolution and retry with clear_cache."
+            exit 1
+          fi
       - name: Install Maestro
         run: |
           curl -fsSL https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o "$RUNNER_TEMP/maestro.zip"
