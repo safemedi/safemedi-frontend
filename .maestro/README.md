@@ -35,7 +35,9 @@ maestro test .maestro/regression/edit-logout.yaml
 - regression은 core와 가입·건강정보 입력 후 프로필의 생년월일·신장·몸무게 대조, 처방전 선택·분석·등록, 점심 복약 시간 추가와 로그아웃 후 재실행, 권한 거부·사진 추출 실패, 성분 분석 실패 후 재시도와 등록, 세션 만료를 실행한다. 일반 등록과 분석 재시도 후에는 복약 관리 목록에서 새로 등록한 `테스트 처방전`을 확인한다. 로그아웃 직후와 앱 재실행 후 모두 로그인 화면을 확인한다. 실패가 있어도 남은 시나리오를 실행하고 마지막에 한 건 이상 실패하면 종료 코드 1을 반환한다.
 - Metro는 EAS 프로필과 앱 환경이 모두 `e2e`이고 Mock이 켜진 경우에만 테스트 세션을 연결한다. 서버 주소는 `https://maestro.invalid`다. 카카오 버튼은 기존 회원, 별도 버튼은 신규 회원(`signup`), 사진 추출 실패(`failure`), 최초 성분 분석 실패(`analysis`), 세션 만료(`expired`)를 선택한다. 운영 환경은 Mock을 차단한다.
 - 갤러리는 번들 내 아이콘을 가상 이미지로 선택한다. 카메라 권한 요청은 거부 결과만 주입하고 앱의 권한 처리 코드를 실행한다. 사진 추출·성분 분석 오류는 Mock API에서 반환한다. 푸시 동기화는 생략한다. 복약 완료 기록만 Mock 서버 데이터 중 AsyncStorage에 남고 등록·수정은 프로세스 내에서만 유지된다.
-- 로컬 실패 시 출력된 임시 디렉터리의 console을 확인한다. CI는 dev push에서 Android core, release 및 release/** push에서 양 플랫폼 regression을 실행한다. 수동 실행도 선택한 브랜치 기준이다. GitHub preview 환경에 EXPO_TOKEN이 필요하다.
+- 로컬 실패 시 출력된 임시 디렉터리의 console을 확인한다. CI는 `release`, `release/**` push에서만 Android와 iOS regression을 자동 실행한다. 수동 실행은 `dev`에서 Android core, 그 외 브랜치에서 양 플랫폼 regression을 실행한다. GitHub preview 환경에 EXPO_TOKEN이 필요하다.
+- EAS `e2e` 프로필에서 앱 환경이나 Mock 플래그가 잘못되면 Metro 설정 단계에서 실패한다. Android CI는 에뮬레이터 시작 전에 APK 번들에서 테스트 세션의 `maestro-local` 문자열을 검사한다. 이 반환값을 변경하면 워크플로 검사도 갱신한다.
+- APK 검사 실패 시 Metro 설정을 확인하고 Actions → Maestro Mock → Run workflow에서 대상 브랜치를 선택한 뒤 `Clear EAS build cache`를 켜고 한 번 재실행한다. 검사를 통과해도 `login-signup`이 보이지 않으면 실패 화면과 로그인 화면의 테스트 세션 상태를 확인한다.
 - CI의 `mock-failure-<platform>`에서 실행 순번과 YAML 파일명별로 `steps.log`와 실패 화면을 확인한다. 로그에는 Maestro 종료 코드, 단계 번호, 명령 종류, 콘솔에서 식별된 YAML testID와 허용된 오류 분류만 남긴다. 분류되지 않은 오류는 원문을 제외하고 `Unclassified Maestro failure`로 표시한다. 기기 연결 전 실패 시 스크린샷이 없을 수 있다. 전용 Mock 기기의 실패 화면과 선별 로그만 3일 보관한다. 원본 콘솔, UI 트리, 빌드 URL, 실제 사용자 화면을 첨부하지 않는다.
 
 ## 로컬 네이티브 빌드
