@@ -28,16 +28,27 @@ export function useDashboardTodayMedicationSchedules() {
 }
 
 export function useFamilyTodayMedicationSchedules(familyId?: number, active = true) {
+  const queryClient = useQueryClient();
   const accessToken = useSessionStore((state) => state.accessToken);
   const hasValidFamilyId = familyId !== undefined && Number.isSafeInteger(familyId) && familyId > 0;
+  const queryKey = queryKeys.family.todayMedicationSchedules(familyId);
 
   return useQuery({
-    queryKey: queryKeys.family.todayMedicationSchedules(familyId),
+    queryKey,
     enabled: active && !!accessToken && hasValidFamilyId,
     staleTime: 0,
-    queryFn: () => {
+    queryFn: ({ signal }) => {
       if (!hasValidFamilyId) throw new Error("유효하지 않은 가족 ID입니다.");
-      return fetchTodayMedicationSchedules(familyId).catch((error: unknown) => {
+      return fetchTodayMedicationSchedules(familyId, {
+        signal,
+        onAccessDenied: () => {
+          if (signal.aborted) return;
+          // 재발급 대기 중 취소되더라도 권한이 거부된 기록으로 되돌리지 않는다.
+          queryClient.setQueryData<TodayMedicationSchedulesResponse | null>(queryKey, (cached) =>
+            cached ? null : undefined,
+          );
+        },
+      }).catch((error: unknown) => {
         const status = getHttpStatus(error);
         // 권한 오류를 캐시에 기록해 이후 통신 실패 때 이전 복약 기록이 노출되지 않게 한다.
         if (status === 401 || status === 403) return null;

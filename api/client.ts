@@ -193,6 +193,14 @@ export const api: KyInstance = ky.create({
         return response;
       },
       async ({ request, response, retryCount, options }) => {
+        const onAccessDenied = options?.context?.onAccessDenied;
+        if (
+          (response.status === 401 || response.status === 403) &&
+          typeof onAccessDenied === "function" &&
+          !request.signal.aborted
+        ) {
+          onAccessDenied();
+        }
         const isReissueRequest = request.url.endsWith(apiPaths.authReissue);
         if (
           response.status !== 401 ||

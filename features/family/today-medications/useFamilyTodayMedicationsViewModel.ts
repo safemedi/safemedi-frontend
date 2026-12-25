@@ -1,5 +1,6 @@
 import { useIsFocused } from "@react-navigation/native";
 import { router, useLocalSearchParams } from "expo-router";
+import { isNetworkError } from "ky";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { useFamilyTodayMedicationSchedules } from "@/api/queries/dashboard";
@@ -42,7 +43,10 @@ export function useFamilyTodayMedicationsViewModel(): FamilyTodayMedicationsView
     hasValidFamilyId ? familyId : undefined,
     focused && foreground,
   );
-  const networkFailure = query.error instanceof TypeError || query.error?.name === "TimeoutError";
+  const networkFailure =
+    isNetworkError(query.error) ||
+    query.error instanceof TypeError ||
+    query.error?.name === "TimeoutError";
 
   const name = typeof params.name === "string" ? params.name : "가족";
 

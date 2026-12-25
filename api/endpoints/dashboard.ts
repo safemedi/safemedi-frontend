@@ -6,14 +6,24 @@ import type {
   UpdateMedicationRecordResponse,
 } from "@/api/types/dashboard";
 
+interface FamilyMedicationRequestOptions {
+  readonly signal: AbortSignal;
+  readonly onAccessDenied: () => void;
+}
+
 export async function fetchTodayMedicationSchedules(
   familyId?: number,
+  options?: FamilyMedicationRequestOptions,
 ): Promise<TodayMedicationSchedulesResponse> {
   if (familyId !== undefined) {
     return api
       .get(apiPaths.medicationRecordsToday, {
         searchParams: { familyId: String(familyId) },
-        context: { preserveUnauthorizedOnRefreshFailure: true },
+        signal: options?.signal,
+        context: {
+          preserveUnauthorizedOnRefreshFailure: true,
+          onAccessDenied: options?.onAccessDenied,
+        },
       })
       .json<TodayMedicationSchedulesResponse>();
   }

@@ -29,11 +29,14 @@ describe("api/endpoints/dashboard", () => {
 
   it("가족 조회는 familyId를 전달하고 인증 갱신 실패 시 최초 401을 유지한다", async () => {
     const expected = { schedules: [] };
+    const signal = new AbortController().signal;
+    const onAccessDenied = jest.fn();
     mockApiGet.mockReturnValueOnce({ json: jest.fn(async () => expected) });
-    expect(await fetchTodayMedicationSchedules(12)).toEqual(expected);
+    expect(await fetchTodayMedicationSchedules(12, { signal, onAccessDenied })).toEqual(expected);
     expect(mockApiGet).toHaveBeenCalledWith(apiPaths.medicationRecordsToday, {
       searchParams: { familyId: "12" },
-      context: { preserveUnauthorizedOnRefreshFailure: true },
+      signal,
+      context: { preserveUnauthorizedOnRefreshFailure: true, onAccessDenied },
     });
   });
 
