@@ -1,7 +1,10 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { router } from "expo-router";
-import { AppState } from "react-native";
+import { AppState, StyleSheet } from "react-native";
 import { useFamilyTodayMedicationSchedules } from "@/api/queries/dashboard";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
+import { palette } from "@/constants/design-tokens";
+import { FamilyTodayScheduleCard } from "@/features/family/today-medications/components/FamilyTodayScheduleCard";
 import { FamilyTodayMedicationsScreen } from "@/features/family/today-medications/FamilyTodayMedicationsScreen";
 import { measureScreenRender } from "@/tests/measureScreenRender";
 
@@ -60,6 +63,44 @@ describe("가족 오늘 복약 화면", () => {
     expect(screen.getByText("오늘 복약 이행률 20%")).toBeTruthy();
     for (const label of ["복용 완료", "복용 필요", "대기", "미복용", "건너뜀"]) {
       expect(screen.getByText(label)).toBeTruthy();
+    }
+  });
+  it("상태가 달라진 카드의 테두리만 잠시 강조한다", () => {
+    jest.useFakeTimers();
+    try {
+      const screen = render(<FamilyTodayMedicationsScreen />);
+      const getHighlightedCards = () =>
+        screen
+          .UNSAFE_getAllByType(FamilyTodayScheduleCard)
+          .filter((card) => {
+            const { style } = card.findByType(SurfaceCard).props;
+            return StyleSheet.flatten(style).borderColor === palette.green_deep;
+          })
+          .map((card) => card.props.schedule.prescriptionId);
+
+      expect(getHighlightedCards()).toEqual([]);
+
+      setQuery({
+        data: {
+          date: "2026-10-01",
+          summary: { completedCount: 2, totalCount: 5, completionRate: 40 },
+          schedules: schedules.map((schedule) =>
+            schedule.prescriptionId === 2 ? { ...schedule, displayStatus: "SUCCESS" } : schedule,
+          ),
+        },
+      });
+      screen.rerender(<FamilyTodayMedicationsScreen />);
+      expect(getHighlightedCards()).toEqual([2]);
+
+      act(() => jest.advanceTimersByTime(2_000));
+      expect(getHighlightedCards()).toEqual([]);
+
+      mockFamilyId = "13";
+      setQuery();
+      screen.rerender(<FamilyTodayMedicationsScreen />);
+      expect(getHighlightedCards()).toEqual([]);
+    } finally {
+      jest.useRealTimers();
     }
   });
   it("하단 버튼으로 선택한 가족의 건강정보 화면에 이동한다", () => {

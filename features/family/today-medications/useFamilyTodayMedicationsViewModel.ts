@@ -7,6 +7,7 @@ import type { TodayMedicationSchedulesResponse } from "@/api/types/dashboard";
 
 export interface FamilyTodayMedicationsViewModel {
   readonly title: string;
+  readonly familyId: number | undefined;
   readonly hasValidFamilyId: boolean;
   readonly data: TodayMedicationSchedulesResponse | undefined;
   readonly isLoading: boolean;
@@ -47,6 +48,7 @@ export function useFamilyTodayMedicationsViewModel(): FamilyTodayMedicationsView
 
   return {
     title: `${name}님의 오늘 복약`,
+    familyId,
     hasValidFamilyId,
     data: query.data,
     isLoading: query.isLoading,

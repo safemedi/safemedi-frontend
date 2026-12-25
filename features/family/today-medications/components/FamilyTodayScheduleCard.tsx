@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 import { Text, XStack, YStack } from "tamagui";
 import type {
@@ -7,6 +8,8 @@ import type {
 import { Badge } from "@/components/ui/Badge";
 import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { palette } from "@/constants/design-tokens";
+
+const STATUS_HIGHLIGHT_DURATION_MS = 2_000;
 
 const STATUS_LABELS: Record<TodayMedicationScheduleStatus, string> = {
   SUCCESS: "복용 완료",
@@ -22,8 +25,20 @@ interface FamilyTodayScheduleCardProps {
 
 export function FamilyTodayScheduleCard({ schedule }: FamilyTodayScheduleCardProps) {
   const status = schedule.displayStatus ?? schedule.status;
+  const previousStatus = useRef(status);
+  const [isHighlighted, setIsHighlighted] = useState(false);
+
+  useEffect(() => {
+    if (previousStatus.current === status) return;
+
+    previousStatus.current = status;
+    setIsHighlighted(true);
+    const timer = setTimeout(() => setIsHighlighted(false), STATUS_HIGHLIGHT_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [status]);
+
   return (
-    <SurfaceCard style={styles.card}>
+    <SurfaceCard style={isHighlighted ? [styles.card, styles.highlighted] : styles.card}>
       <YStack gap={8}>
         <XStack items="center" justify="space-between">
           <Text color={palette.black} fontWeight="700">
@@ -49,4 +64,7 @@ export function FamilyTodayScheduleCard({ schedule }: FamilyTodayScheduleCardPro
   );
 }
 
-const styles = StyleSheet.create({ card: { padding: 16 } });
+const styles = StyleSheet.create({
+  card: { padding: 16 },
+  highlighted: { borderColor: palette.green_deep, borderWidth: 2, padding: 15 },
+});

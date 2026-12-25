@@ -40,7 +40,7 @@ export function FamilyTodayMedicationsScreen() {
             </Pressable>
           </YStack>
         ) : vm.data ? (
-          <YStack gap={12}>
+          <YStack key={`${vm.familyId}-${vm.data.date}`} gap={12}>
             <SurfaceCard style={styles.summary}>
               <Text style={styles.heading}>
                 오늘 복약 이행률 {Math.round(vm.data.summary.completionRate)}%
