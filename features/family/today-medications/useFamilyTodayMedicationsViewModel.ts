@@ -50,9 +50,9 @@ export function useFamilyTodayMedicationsViewModel(): FamilyTodayMedicationsView
     title: `${name}님의 오늘 복약`,
     familyId,
     hasValidFamilyId,
-    data: query.data,
+    data: query.data ?? undefined,
     isLoading: query.isLoading,
-    isError: query.isError && !(query.data && networkFailure),
+    isError: query.data === null || (query.isError && !(query.data && networkFailure)),
     isRefreshing: refreshing && query.isRefetching,
     handleRefresh: () => {
       if (!hasValidFamilyId || !query.isEnabled) return;

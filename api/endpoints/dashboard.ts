@@ -13,6 +13,7 @@ export async function fetchTodayMedicationSchedules(
     return api
       .get(apiPaths.medicationRecordsToday, {
         searchParams: { familyId: String(familyId) },
+        context: { preserveUnauthorizedOnRefreshFailure: true },
       })
       .json<TodayMedicationSchedulesResponse>();
   }

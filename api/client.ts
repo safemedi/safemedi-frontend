@@ -212,7 +212,10 @@ export const api: KyInstance = ky.create({
           requestAccessToken !== null &&
           requestAccessToken !== `Bearer ${currentAccessToken}`
             ? currentAccessToken
-            : await refreshAccessToken();
+            : await refreshAccessToken().catch((error: unknown) => {
+                if (options?.context?.preserveUnauthorizedOnRefreshFailure === true) return null;
+                throw error;
+              });
         if (!newAccessToken || hasSessionChanged(options?.context)) {
           return;
         }
