@@ -8,23 +8,24 @@ const mockGetDevicePushTokenAsync = jest.fn();
 const mockAddNotificationReceivedListener = jest.fn();
 const mockAddNotificationResponseReceivedListener = jest.fn();
 
-const mockAddPushTokenListener = jest.fn();
-const mockIsIosFcmAvailable = jest.fn();
+const mockSchedule = jest.fn();
+const mockIsFcmAvailable = jest.fn();
 const mockSubscribeMessage = jest.fn();
 const mockSubscribeResponse = jest.fn();
-const mockGetIosFcmToken = jest.fn();
+const mockGetFcmToken = jest.fn();
 const mockTokenRefreshUnsubscribe = jest.fn();
-const mockSubscribeIosFcmTokenRefresh = jest.fn(
-  (_listener: () => void) => mockTokenRefreshUnsubscribe,
+const mockSubscribeFcmTokenRefresh = jest.fn(
+  (_listener: (token: string) => void) => mockTokenRefreshUnsubscribe,
 );
-jest.mock("@/hooks/iosFcm", () => ({
-  getIosFcmToken: () => mockGetIosFcmToken(),
-  isIosFcmAvailable: () => mockIsIosFcmAvailable(),
-  requestIosFcmPermission: () =>
+jest.mock("@/hooks/fcm", () => ({
+  getFcmToken: () => mockGetFcmToken(),
+  isFcmAvailable: () => mockIsFcmAvailable(),
+  requestFcmPermission: () =>
     mockRequestPermissionsAsync().then((value: { status: string }) => value.status === "granted"),
-  subscribeIosFcmTokenRefresh: (listener: () => void) => mockSubscribeIosFcmTokenRefresh(listener),
-  subscribeIosFcmMessage: mockSubscribeMessage,
-  subscribeIosFcmResponse: mockSubscribeResponse,
+  subscribeFcmTokenRefresh: (listener: (token: string) => void) =>
+    mockSubscribeFcmTokenRefresh(listener),
+  subscribeFcmMessage: mockSubscribeMessage,
+  subscribeFcmResponse: mockSubscribeResponse,
 }));
 
 let mockPlatformOS: "android" | "ios" = "android";
@@ -49,7 +50,7 @@ jest.mock("react-native", () => ({
 }));
 
 jest.mock("expo-notifications", () => ({
-  addPushTokenListener: mockAddPushTokenListener,
+  scheduleNotificationAsync: mockSchedule,
   AndroidImportance: {
     MAX: "max",
   },
@@ -80,8 +81,9 @@ describe("pushNotifications", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockIsIosFcmAvailable.mockReturnValue(true);
-    mockGetIosFcmToken.mockResolvedValue("ios-fcm-token");
+    mockIsFcmAvailable.mockReturnValue(true);
+    mockGetFcmToken.mockResolvedValue("fcm-token");
+    mockSchedule.mockResolvedValue("id");
     mockPlatformOS = "android";
     mockIsDevice = true;
     process.env.EXPO_PUBLIC_IOS_ENABLE_REMOTE_PUSH = undefined;
@@ -115,7 +117,7 @@ describe("pushNotifications", () => {
     pushNotifications.addNotificationResponseListener(jest.fn()).remove();
     pushNotifications.addPushTokenRefreshListener(jest.fn()).remove();
     expect(mockAddNotificationResponseReceivedListener).not.toHaveBeenCalled();
-    expect(mockAddPushTokenListener).not.toHaveBeenCalled();
+    expect(mockSubscribeFcmTokenRefresh).not.toHaveBeenCalled();
     expect(registerFn).not.toHaveBeenCalled();
   });
 
@@ -154,19 +156,12 @@ describe("pushNotifications", () => {
   it("Android 갱신 이벤트의 토큰을 다시 조회하지 않고 등록한다", async () => {
     const push = loadPushNotifications();
     const register = jest.fn();
-    let onToken: ((token: { data: unknown }) => Promise<void>) | undefined;
-    mockAddPushTokenListener.mockImplementation((callback) => {
-      onToken = callback;
-      return { remove: jest.fn() };
-    });
     const listener = jest.fn();
     push.addPushTokenRefreshListener(listener);
-    await onToken?.({ data: 42 });
-    expect(listener).not.toHaveBeenCalled();
-    await onToken?.({ data: "rotated" });
+    mockSubscribeFcmTokenRefresh.mock.calls[0][0]("rotated");
     expect(listener).toHaveBeenCalledWith("rotated");
     await push.registerPushTokenWithBackend(register, "rotated");
-    expect(mockGetDevicePushTokenAsync).not.toHaveBeenCalled();
+    expect(mockGetFcmToken).not.toHaveBeenCalled();
     expect(register).toHaveBeenCalledWith({ deviceToken: "rotated", deviceType: "ANDROID" });
   });
 
@@ -180,10 +175,10 @@ describe("pushNotifications", () => {
     await expect(pushNotifications.registerPushTokenWithBackend(register)).resolves.toEqual({
       status: "registered",
     });
-    expect(register).toHaveBeenCalledWith({ deviceToken: "ios-fcm-token", deviceType: "IOS" });
+    expect(register).toHaveBeenCalledWith({ deviceToken: "fcm-token", deviceType: "IOS" });
 
     const subscription = pushNotifications.addPushTokenRefreshListener(listener);
-    expect(mockSubscribeIosFcmTokenRefresh).toHaveBeenCalledWith(listener);
+    expect(mockSubscribeFcmTokenRefresh).toHaveBeenCalledWith(listener);
     subscription.remove();
     expect(mockTokenRefreshUnsubscribe).toHaveBeenCalledTimes(1);
   });
@@ -200,11 +195,11 @@ describe("pushNotifications", () => {
 
     expect(mockSetNotificationChannelAsync).not.toHaveBeenCalled();
     expect(mockGetDevicePushTokenAsync).not.toHaveBeenCalled();
-    expect(mockSetRegisteredDeviceToken).toHaveBeenCalledWith("ios-fcm-token");
-    expect(registerFn).toHaveBeenCalledWith({ deviceToken: "ios-fcm-token", deviceType: "IOS" });
+    expect(mockSetRegisteredDeviceToken).toHaveBeenCalledWith("fcm-token");
+    expect(registerFn).toHaveBeenCalledWith({ deviceToken: "fcm-token", deviceType: "IOS" });
   });
 
-  it("알림 수신/응답 listener는 expo-notifications subscription을 반환한다", () => {
+  it("Android 원격 수신은 FCM만 구독하고 일반 알림만 로컬로 표시한다", () => {
     const pushNotifications = loadPushNotifications();
     const receivedListener = jest.fn();
     const responseListener = jest.fn();
@@ -212,13 +207,21 @@ describe("pushNotifications", () => {
     pushNotifications.addNotificationReceivedListener(receivedListener);
     pushNotifications.addNotificationResponseListener(responseListener);
 
-    expect(mockAddNotificationReceivedListener).toHaveBeenCalledWith(receivedListener);
+    expect(mockAddNotificationReceivedListener).not.toHaveBeenCalled();
+    expect(mockSubscribeResponse).toHaveBeenCalledWith(responseListener);
+    const receive = mockSubscribeMessage.mock.calls[0][0];
+    const data = { type: "FAMILY_MEDICATION_CHANGED", familyId: "12" };
+    receive({ data });
+    expect(receivedListener).toHaveBeenCalledWith(data);
+    expect(mockSchedule).not.toHaveBeenCalled();
+    receive({ notification: { title: "알림" } });
+    expect(mockSchedule).toHaveBeenCalledTimes(1);
     expect(mockAddNotificationResponseReceivedListener).toHaveBeenCalledWith(responseListener);
   });
 
   it("iOS FCM이 없으면 권한 요청과 모든 구독을 건너뛴다", async () => {
     mockPlatformOS = "ios";
-    mockIsIosFcmAvailable.mockReturnValue(false);
+    mockIsFcmAvailable.mockReturnValue(false);
     const push = loadPushNotifications();
     const listener = jest.fn();
     await expect(push.requestPushNotificationPermissions()).resolves.toBe(false);
@@ -228,7 +231,7 @@ describe("pushNotifications", () => {
     expect(mockRequestPermissionsAsync).not.toHaveBeenCalled();
     expect(mockSubscribeMessage).not.toHaveBeenCalled();
     expect(mockSubscribeResponse).not.toHaveBeenCalled();
-    expect(mockSubscribeIosFcmTokenRefresh).not.toHaveBeenCalled();
+    expect(mockSubscribeFcmTokenRefresh).not.toHaveBeenCalled();
   });
 
   it("iOS 알림 수신과 응답 구독을 각각 해제한다", () => {
@@ -242,14 +245,15 @@ describe("pushNotifications", () => {
     mockSubscribeResponse.mockReturnValue(removeResponse);
     push.addNotificationReceivedListener(received).remove();
     push.addNotificationResponseListener(response).remove();
-    expect(mockSubscribeMessage).toHaveBeenCalledWith(received);
+    mockSubscribeMessage.mock.calls[0][0]({ data: { type: "test" } });
+    expect(received).toHaveBeenCalledWith({ type: "test" });
     expect(mockSubscribeResponse).toHaveBeenCalledWith(response);
     expect(removeReceived).toHaveBeenCalledTimes(1);
     expect(removeResponse).toHaveBeenCalledTimes(1);
   });
 
   it("Android 토큰이 비어 있으면 저장과 서버 등록을 건너뛴다", async () => {
-    mockGetDevicePushTokenAsync.mockResolvedValue({ data: "" });
+    mockGetFcmToken.mockResolvedValue("");
     const register = jest.fn();
     await expect(loadPushNotifications().registerPushTokenWithBackend(register)).resolves.toEqual({
       status: "skipped",

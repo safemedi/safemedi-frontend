@@ -2,13 +2,13 @@ import { requireOptionalNativeModule } from "expo-modules-core";
 import { Platform } from "react-native";
 import type { DeviceType } from "@/api/types";
 import {
-  getIosFcmToken,
-  isIosFcmAvailable,
-  requestIosFcmPermission,
-  subscribeIosFcmMessage,
-  subscribeIosFcmResponse,
-  subscribeIosFcmTokenRefresh,
-} from "@/hooks/iosFcm";
+  getFcmToken,
+  isFcmAvailable,
+  requestFcmPermission,
+  subscribeFcmMessage,
+  subscribeFcmResponse,
+  subscribeFcmTokenRefresh,
+} from "@/hooks/fcm";
 import { setRegisteredDeviceToken } from "@/hooks/pushNotificationTokenStore";
 
 export {
@@ -18,7 +18,7 @@ export {
 
 type ExpoNotificationsModule = typeof import("expo-notifications");
 
-type NotificationListener = () => void;
+type NotificationListener = (data?: Record<string, string | object>) => void;
 type NotificationResponseListener = () => void;
 
 type EventSubscription = {
@@ -88,12 +88,12 @@ function loadNotificationsModule(): ExpoNotificationsModule | null {
 }
 
 export function isPushNotificationsNativeModuleAvailable(): boolean {
-  return Platform.OS === "ios" ? isIosFcmAvailable() : isPushTokenNativeModuleAvailable();
+  return isFcmAvailable() && (Platform.OS === "ios" || isPushTokenNativeModuleAvailable());
 }
 
 export async function requestPushNotificationPermissions(): Promise<boolean> {
   if (Platform.OS === "ios") {
-    return isIosFcmAvailable() ? requestIosFcmPermission() : false;
+    return isFcmAvailable() ? requestFcmPermission() : false;
   }
   const notifications = loadNotificationsModule();
   if (!notifications) {
@@ -110,6 +110,7 @@ export async function requestPushNotificationPermissions(): Promise<boolean> {
 }
 
 export async function getDevicePushToken(refreshedToken?: string): Promise<string | null> {
+  if (!isPushNotificationsNativeModuleAvailable()) return null;
   const hasPermission = await requestPushNotificationPermissions();
   if (!hasPermission) {
     return null;
@@ -126,11 +127,7 @@ export async function getDevicePushToken(refreshedToken?: string): Promise<strin
     });
   }
 
-  const token =
-    refreshedToken ??
-    (Platform.OS === "ios"
-      ? await getIosFcmToken()
-      : (await loadNotificationsModule()?.getDevicePushTokenAsync())?.data);
+  const token = refreshedToken ?? (await getFcmToken());
   if (!token) return null;
 
   await setRegisteredDeviceToken(token);
@@ -158,39 +155,43 @@ export async function registerPushTokenWithBackend(
 }
 
 export function addNotificationReceivedListener(listener: NotificationListener): EventSubscription {
-  if (Platform.OS === "ios") {
-    return isIosFcmAvailable() ? { remove: subscribeIosFcmMessage(listener) } : NOOP_SUBSCRIPTION;
-  }
-  const notifications = loadNotificationsModule();
-  if (!notifications) {
-    return NOOP_SUBSCRIPTION;
-  }
-
-  return notifications.addNotificationReceivedListener(listener);
+  if (!isPushNotificationsNativeModuleAvailable()) return NOOP_SUBSCRIPTION;
+  const remove = subscribeFcmMessage(({ data, notification }) => {
+    listener(data);
+    if (Platform.OS !== "android" || !notification || data?.type === "FAMILY_MEDICATION_CHANGED")
+      return;
+    const { title, body } = notification;
+    if (!title && !body) return;
+    void loadNotificationsModule()
+      ?.scheduleNotificationAsync({
+        content: { title, body, data, sound: "default" },
+        trigger: { channelId: notification.android?.channelId ?? "default" },
+      })
+      .catch(() => {
+        if (__DEV__) console.warn("포그라운드 알림 표시 실패");
+      });
+  });
+  return { remove };
 }
 
 export function addNotificationResponseListener(
   listener: NotificationResponseListener,
 ): EventSubscription {
-  if (Platform.OS === "ios") {
-    return isIosFcmAvailable() ? { remove: subscribeIosFcmResponse(listener) } : NOOP_SUBSCRIPTION;
-  }
-  const notifications = loadNotificationsModule();
-  if (!notifications) {
-    return NOOP_SUBSCRIPTION;
-  }
-
-  return notifications.addNotificationResponseReceivedListener(listener);
+  if (!isPushNotificationsNativeModuleAvailable()) return NOOP_SUBSCRIPTION;
+  const unsubscribe = subscribeFcmResponse(listener);
+  const local =
+    Platform.OS === "android"
+      ? loadNotificationsModule()?.addNotificationResponseReceivedListener(listener)
+      : undefined;
+  return {
+    remove: () => {
+      unsubscribe();
+      local?.remove();
+    },
+  };
 }
 
 export function addPushTokenRefreshListener(listener: (token: string) => void): EventSubscription {
-  if (Platform.OS === "ios") {
-    if (!isIosFcmAvailable()) return NOOP_SUBSCRIPTION;
-    return { remove: subscribeIosFcmTokenRefresh(listener) };
-  }
-  return (
-    loadNotificationsModule()?.addPushTokenListener((token) => {
-      if (typeof token.data === "string") listener(token.data);
-    }) ?? NOOP_SUBSCRIPTION
-  );
+  if (!isPushNotificationsNativeModuleAvailable()) return NOOP_SUBSCRIPTION;
+  return { remove: subscribeFcmTokenRefresh(listener) };
 }

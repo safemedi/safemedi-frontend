@@ -1,9 +1,14 @@
+import { useIsFocused } from "@react-navigation/native";
 import { router, useLocalSearchParams } from "expo-router";
+import { isNetworkError } from "ky";
+import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 import { useFamilyTodayMedicationSchedules } from "@/api/queries/dashboard";
 import type { TodayMedicationSchedulesResponse } from "@/api/types/dashboard";
 
 export interface FamilyTodayMedicationsViewModel {
   readonly title: string;
+  readonly familyId: number | undefined;
   readonly hasValidFamilyId: boolean;
   readonly data: TodayMedicationSchedulesResponse | undefined;
   readonly isLoading: boolean;
@@ -25,18 +30,38 @@ export function useFamilyTodayMedicationsViewModel(): FamilyTodayMedicationsView
       ? Number(params.familyId)
       : undefined;
   const hasValidFamilyId = familyId !== undefined && Number.isSafeInteger(familyId) && familyId > 0;
-  const query = useFamilyTodayMedicationSchedules(hasValidFamilyId ? familyId : undefined);
+  const focused = useIsFocused();
+  const [foreground, setForeground] = useState(AppState.currentState !== "background");
+  const [refreshing, setRefreshing] = useState(false);
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "inactive") setForeground(state === "active");
+    });
+    return () => subscription.remove();
+  }, []);
+  const query = useFamilyTodayMedicationSchedules(
+    hasValidFamilyId ? familyId : undefined,
+    focused && foreground,
+  );
+  const networkFailure =
+    isNetworkError(query.error) ||
+    query.error instanceof TypeError ||
+    query.error?.name === "TimeoutError";
+
   const name = typeof params.name === "string" ? params.name : "가족";
 
   return {
     title: `${name}님의 오늘 복약`,
+    familyId,
     hasValidFamilyId,
-    data: query.data,
+    data: query.data ?? undefined,
     isLoading: query.isLoading,
-    isError: query.isError,
-    isRefreshing: query.isRefetching,
+    isError: query.data === null || (query.isError && !(query.data && networkFailure)),
+    isRefreshing: refreshing && query.isRefetching,
     handleRefresh: () => {
-      if (hasValidFamilyId) void query.refetch();
+      if (!hasValidFamilyId || !query.isEnabled) return;
+      setRefreshing(true);
+      void query.refetch().finally(() => setRefreshing(false));
     },
     handleHealthInfo: () => {
       if (!hasValidFamilyId) return;

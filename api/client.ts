@@ -193,6 +193,14 @@ export const api: KyInstance = ky.create({
         return response;
       },
       async ({ request, response, retryCount, options }) => {
+        const onAccessDenied = options?.context?.onAccessDenied;
+        if (
+          (response.status === 401 || response.status === 403) &&
+          typeof onAccessDenied === "function" &&
+          !request.signal.aborted
+        ) {
+          onAccessDenied();
+        }
         const isReissueRequest = request.url.endsWith(apiPaths.authReissue);
         if (
           response.status !== 401 ||
@@ -212,7 +220,10 @@ export const api: KyInstance = ky.create({
           requestAccessToken !== null &&
           requestAccessToken !== `Bearer ${currentAccessToken}`
             ? currentAccessToken
-            : await refreshAccessToken();
+            : await refreshAccessToken().catch((error: unknown) => {
+                if (options?.context?.preserveUnauthorizedOnRefreshFailure === true) return null;
+                throw error;
+              });
         if (!newAccessToken || hasSessionChanged(options?.context)) {
           return;
         }

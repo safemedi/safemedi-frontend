@@ -20,16 +20,17 @@ jest.mock("@react-native-firebase/messaging", () => ({
   getInitialNotification: (...args: unknown[]) => mockInitial(...args),
 }));
 
+import { Platform } from "react-native";
 import {
-  getIosFcmToken,
-  isIosFcmAvailable,
-  requestIosFcmPermission,
-  subscribeIosFcmMessage,
-  subscribeIosFcmResponse,
-  subscribeIosFcmTokenRefresh,
-} from "../iosFcm";
+  getFcmToken,
+  isFcmAvailable,
+  requestFcmPermission,
+  subscribeFcmMessage,
+  subscribeFcmResponse,
+  subscribeFcmTokenRefresh,
+} from "../fcm";
 
-describe("iOS FCM 연결", () => {
+describe("FCM 연결", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockMessaging.isDeviceRegisteredForRemoteMessages = false;
@@ -40,16 +41,16 @@ describe("iOS FCM 연결", () => {
 
   it.each([1, 2, 3])("허용된 알림 권한 상태 %s는 등록을 허용한다", async (status) => {
     mockPermission.mockResolvedValue(status);
-    await expect(requestIosFcmPermission()).resolves.toBe(true);
+    await expect(requestFcmPermission()).resolves.toBe(true);
   });
 
   it("알림 권한 거부는 등록을 허용하지 않는다", async () => {
     mockPermission.mockResolvedValue(0);
-    await expect(requestIosFcmPermission()).resolves.toBe(false);
+    await expect(requestFcmPermission()).resolves.toBe(false);
   });
 
   it("APNs 등록을 마친 뒤 FCM 토큰을 발급받는다", async () => {
-    await expect(getIosFcmToken()).resolves.toBe("fcm-token");
+    await expect(getFcmToken()).resolves.toBe("fcm-token");
     expect(mockRegister).toHaveBeenCalledWith(mockMessaging);
     expect(mockGetToken).toHaveBeenCalledWith(mockMessaging);
     expect(mockRegister.mock.invocationCallOrder[0]).toBeLessThan(
@@ -59,13 +60,13 @@ describe("iOS FCM 연결", () => {
 
   it("APNs 등록 실패 시 FCM 토큰을 요청하지 않는다", async () => {
     mockRegister.mockRejectedValue(new Error("registration failed"));
-    await expect(getIosFcmToken()).rejects.toThrow("registration failed");
+    await expect(getFcmToken()).rejects.toThrow("registration failed");
     expect(mockGetToken).not.toHaveBeenCalled();
   });
 
   it("이미 등록한 기기는 APNs 재등록을 생략한다", async () => {
     mockMessaging.isDeviceRegisteredForRemoteMessages = true;
-    await getIosFcmToken();
+    await getFcmToken();
     expect(mockRegister).not.toHaveBeenCalled();
   });
 
@@ -73,14 +74,14 @@ describe("iOS FCM 연결", () => {
     const listener = jest.fn();
     const unsubscribe = jest.fn();
     mockRefresh.mockReturnValue(unsubscribe);
-    expect(subscribeIosFcmTokenRefresh(listener)).toBe(unsubscribe);
+    expect(subscribeFcmTokenRefresh(listener)).toBe(unsubscribe);
     expect(mockRefresh).toHaveBeenCalledWith(mockMessaging, listener);
   });
 
   it("앱 종료 상태에서 알림으로 실행되면 초기 응답을 전달한다", async () => {
     mockInitial.mockResolvedValue({ messageId: "notification" });
     const listener = jest.fn();
-    subscribeIosFcmResponse(listener);
+    subscribeFcmResponse(listener);
     await Promise.resolve();
     expect(listener).toHaveBeenCalledTimes(1);
   });
@@ -93,7 +94,7 @@ describe("iOS FCM 연결", () => {
       }),
     );
     const listener = jest.fn();
-    const unsubscribe = subscribeIosFcmResponse(listener);
+    const unsubscribe = subscribeFcmResponse(listener);
     unsubscribe();
     resolve({ messageId: "late" });
     await Promise.resolve();
@@ -101,18 +102,18 @@ describe("iOS FCM 연결", () => {
   });
 
   it("메시징 초기화 성공 여부로 FCM 사용 가능 여부를 판단한다", () => {
-    expect(isIosFcmAvailable()).toBe(true);
+    expect(isFcmAvailable()).toBe(true);
     mockGetMessaging.mockImplementationOnce(() => {
       throw new Error("unavailable");
     });
-    expect(isIosFcmAvailable()).toBe(false);
+    expect(isFcmAvailable()).toBe(false);
   });
 
   it("포그라운드 메시지를 구독하고 해제 함수를 반환한다", () => {
     const listener = jest.fn();
     const unsubscribe = jest.fn();
     mockOnMessage.mockReturnValue(unsubscribe);
-    expect(subscribeIosFcmMessage(listener)).toBe(unsubscribe);
+    expect(subscribeFcmMessage(listener)).toBe(unsubscribe);
     expect(mockOnMessage).toHaveBeenCalledWith(mockMessaging, listener);
   });
 
@@ -121,11 +122,21 @@ describe("iOS FCM 연결", () => {
     const listener = jest.fn();
     const unsubscribe = jest.fn();
     mockOpened.mockReturnValue(unsubscribe);
-    const remove = subscribeIosFcmResponse(listener);
+    const remove = subscribeFcmResponse(listener);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(listener).not.toHaveBeenCalled();
     expect(mockOpened).toHaveBeenCalledWith(mockMessaging, listener);
     remove();
     expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it("Android에서는 APNs 등록 없이 토큰을 조회한다", async () => {
+    const platform = jest.replaceProperty(Platform, "OS", "android");
+    try {
+      await expect(getFcmToken()).resolves.toBe("fcm-token");
+      expect(mockRegister).not.toHaveBeenCalled();
+    } finally {
+      platform.restore();
+    }
   });
 });

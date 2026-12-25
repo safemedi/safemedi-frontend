@@ -7,7 +7,9 @@ import {
   useMarkMedicationRecordsMutation,
 } from "../dashboard";
 
-const mockFetchTodayMedicationSchedules = jest.fn<Promise<unknown>, [number?]>(async () => ({}));
+const mockFetchTodayMedicationSchedules = jest.fn<Promise<unknown>, [number?, unknown?]>(
+  async () => ({}),
+);
 const mockUpdateMedicationRecords = jest.fn<Promise<unknown>, [unknown]>(async () => ({}));
 let mockPendingCount = 1;
 let mockMutationListener: (() => void) | undefined;
@@ -42,7 +44,8 @@ jest.mock("@tanstack/react-query", () => ({
 }));
 
 jest.mock("@/api/endpoints/dashboard", () => ({
-  fetchTodayMedicationSchedules: (familyId?: number) => mockFetchTodayMedicationSchedules(familyId),
+  fetchTodayMedicationSchedules: (...args: [number?, unknown?]) =>
+    mockFetchTodayMedicationSchedules(...args),
   updateMedicationRecords: (body: unknown) => mockUpdateMedicationRecords(body),
 }));
 
@@ -101,14 +104,18 @@ describe("api/queries/dashboard", () => {
     const options = result.current as unknown as {
       enabled: boolean;
       queryKey: unknown;
-      queryFn: () => Promise<unknown>;
+      queryFn: (context: { signal: AbortSignal }) => Promise<unknown>;
     };
     expect(options.enabled).toBe(true);
     expect(options.queryKey).toEqual(queryKeys.family.todayMedicationSchedules(12));
     expect(options.queryKey).not.toEqual(queryKeys.family.todayMedicationSchedules(13));
     expect(options.queryKey).not.toEqual(queryKeys.dashboard.todayMedicationSchedules);
-    await options.queryFn();
-    expect(mockFetchTodayMedicationSchedules).toHaveBeenCalledWith(12);
+    const signal = new AbortController().signal;
+    await options.queryFn({ signal });
+    expect(mockFetchTodayMedicationSchedules).toHaveBeenCalledWith(
+      12,
+      expect.objectContaining({ signal }),
+    );
   });
 
   it.each([
@@ -121,10 +128,12 @@ describe("api/queries/dashboard", () => {
     const { result } = renderHook(() => useFamilyTodayMedicationSchedules(familyId));
     const options = result.current as unknown as {
       enabled: boolean;
-      queryFn: () => Promise<unknown>;
+      queryFn: (context: { signal: AbortSignal }) => Promise<unknown>;
     };
     expect(options.enabled).toBe(false);
-    expect(() => options.queryFn()).toThrow("유효하지 않은 가족 ID");
+    expect(() => options.queryFn({ signal: new AbortController().signal })).toThrow(
+      "유효하지 않은 가족 ID",
+    );
     expect(mockFetchTodayMedicationSchedules).not.toHaveBeenCalled();
   });
 

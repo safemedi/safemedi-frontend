@@ -27,12 +27,16 @@ describe("api/endpoints/dashboard", () => {
     expect(result).toEqual(expected);
   });
 
-  it("가족 조회에는 familyId만 쿼리 파라미터로 추가한다", async () => {
+  it("가족 조회는 familyId를 전달하고 인증 갱신 실패 시 최초 401을 유지한다", async () => {
     const expected = { schedules: [] };
+    const signal = new AbortController().signal;
+    const onAccessDenied = jest.fn();
     mockApiGet.mockReturnValueOnce({ json: jest.fn(async () => expected) });
-    expect(await fetchTodayMedicationSchedules(12)).toEqual(expected);
+    expect(await fetchTodayMedicationSchedules(12, { signal, onAccessDenied })).toEqual(expected);
     expect(mockApiGet).toHaveBeenCalledWith(apiPaths.medicationRecordsToday, {
       searchParams: { familyId: "12" },
+      signal,
+      context: { preserveUnauthorizedOnRefreshFailure: true, onAccessDenied },
     });
   });
 

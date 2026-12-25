@@ -9,6 +9,7 @@ const mockRegisterDeviceToken = jest.fn(({ body }: { body?: unknown }) =>
 const mockRegisterPushTokenWithBackend = jest.fn();
 const mockAddNotificationReceivedListener = jest.fn();
 const mockAddNotificationResponseListener = jest.fn();
+const mockCancelQueries = jest.fn();
 const mockInvalidateQueries = jest.fn();
 const mockReceivedRemove = jest.fn();
 const mockResponseRemove = jest.fn();
@@ -17,11 +18,12 @@ let mockHydrated = true;
 let mockAccessToken: string | null = "token";
 let tokenListener: ((token: string) => void) | undefined;
 const mockTokenRemove = jest.fn();
-let receivedListener: (() => void) | undefined;
+let receivedListener: ((data?: Record<string, unknown>) => void) | undefined;
 let responseListener: (() => void) | undefined;
 
 jest.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({
+    cancelQueries: mockCancelQueries,
     invalidateQueries: mockInvalidateQueries,
   }),
 }));
@@ -169,5 +171,27 @@ describe("PushNotificationSync", () => {
     });
     await waitFor(() => expect(mockReceivedRemove).toHaveBeenCalledTimes(1));
     expect(mockPostDeviceToken).not.toHaveBeenCalled();
+  });
+
+  it("가족 복약 메시지는 해당 가족의 활성 쿼리만 갱신한다", async () => {
+    render(<PushNotificationSync />);
+    await receivedListener?.({ type: "FAMILY_MEDICATION_CHANGED", familyId: "12" });
+    const target = { queryKey: queryKeys.family.todayMedicationSchedules(12), exact: true };
+    expect(mockCancelQueries).toHaveBeenCalledWith(target);
+    expect(mockInvalidateQueries).toHaveBeenCalledTimes(1);
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({ ...target, refetchType: "active" });
+  });
+  it.each([
+    "",
+    "0",
+    "-2",
+    "1e2",
+    "9007199254740992",
+    undefined,
+    12,
+  ])("잘못된 가족 ID %s는 무시한다", async (familyId) => {
+    render(<PushNotificationSync />);
+    await receivedListener?.({ type: "FAMILY_MEDICATION_CHANGED", familyId });
+    expect(mockInvalidateQueries).not.toHaveBeenCalled();
   });
 });

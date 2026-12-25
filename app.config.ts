@@ -100,7 +100,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "./plugins/withAndroidR8Optimization.js",
       "./plugins/withSentryPrivacy.js",
       ...existingPlugins,
-      ...(e2e ? [] : ["./plugins/withIosFirebase.js"]),
+      ...(e2e ? [] : ["./plugins/withIosFirebase.js", "./plugins/withAndroidFcm.js"]),
       "./plugins/withIosPodDeploymentTarget.js",
       [
         KAKAO_LOGIN_PLUGIN_NAME,

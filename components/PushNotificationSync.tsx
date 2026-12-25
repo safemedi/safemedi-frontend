@@ -67,7 +67,21 @@ export function PushNotificationSync() {
       });
     };
 
-    const receivedSubscription = addNotificationReceivedListener(() => {
+    const receivedSubscription = addNotificationReceivedListener(async (data) => {
+      if (data?.type === "FAMILY_MEDICATION_CHANGED") {
+        const rawId = data.familyId;
+        if (typeof rawId !== "string" || !/^\d+$/.test(rawId)) return;
+        const familyId = Number(rawId);
+        if (!Number.isSafeInteger(familyId) || familyId <= 0) return;
+        const target = {
+          queryKey: queryKeys.family.todayMedicationSchedules(familyId),
+          exact: true,
+        };
+        // 최초 조회 중의 변경도 이전 응답에 덮이지 않도록 한다.
+        await queryClient.cancelQueries(target);
+        if (!cancelled) await queryClient.invalidateQueries({ ...target, refetchType: "active" });
+        return;
+      }
       invalidatePushDrivenQueries();
     });
     const responseSubscription = addNotificationResponseListener(() => {
