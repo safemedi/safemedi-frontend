@@ -1,3 +1,7 @@
+export type SocialLoginCredentials =
+  | { provider: "kakao" | "naver"; accessToken: string }
+  | { provider: "google"; idToken: string };
+
 /** POST /api/v1/auth/login/:provider */
 export type SocialLoginResponse = {
   accessToken: string;

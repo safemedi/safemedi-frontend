@@ -4,16 +4,17 @@ import type {
   LogoutBody,
   LogoutResponse,
   ReissueTokenResponse,
+  SocialLoginCredentials,
   SocialLoginResponse,
 } from "@/api/types/auth";
 
 export async function postSocialLogin(
-  provider: "kakao" | "naver",
-  accessToken: string,
+  provider: SocialLoginCredentials["provider"],
+  token: string,
 ): Promise<SocialLoginResponse> {
   return api
     .post(apiPaths.authLogin(provider), {
-      json: { accessToken },
+      json: provider === "google" ? { idToken: token } : { accessToken: token },
     })
     .json<SocialLoginResponse>();
 }

@@ -1,8 +1,9 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { measureScreenRender } from "@/tests/measureScreenRender";
 import { LoginScreen } from "../LoginScreen";
 
 const mockHandleKakaoLogin = jest.fn();
+const mockHandleGoogleLogin = jest.fn();
 const mockRetry = jest.fn();
 
 let mockAuthState:
@@ -57,10 +58,13 @@ jest.mock("@/hooks/useAuthRouteState", () => ({
 }));
 
 let mockIsLoggingIn = false;
+let mockCanUseGoogleLogin = false;
 
 jest.mock("../useLoginViewModel", () => ({
   useLoginViewModel: () => ({
+    canUseGoogleLogin: mockCanUseGoogleLogin,
     isLoggingIn: mockIsLoggingIn,
+    handleGoogleLogin: mockHandleGoogleLogin,
     handleKakaoLogin: mockHandleKakaoLogin,
   }),
 }));
@@ -71,6 +75,7 @@ describe("LoginScreen", () => {
     jest.clearAllMocks();
     mockAuthState = { kind: "redirect", href: "/(auth)/login" };
     mockIsLoggingIn = false;
+    mockCanUseGoogleLogin = false;
   });
 
   it("loading 상태에서는 AuthGateView를 렌더링한다", () => {
@@ -99,9 +104,27 @@ describe("LoginScreen", () => {
   });
 
   it("로그인 진행 중에는 버튼 대신 로딩 스피너를 표시한다", () => {
+    mockCanUseGoogleLogin = true;
     mockIsLoggingIn = true;
     const { getByLabelText, queryByLabelText } = render(<LoginScreen />);
     expect(getByLabelText("로그인 진행 중")).toBeTruthy();
     expect(queryByLabelText("카카오 소셜로그인")).toBeNull();
+    expect(queryByLabelText("Google 소셜로그인")).toBeNull();
+  });
+
+  it("Google 로그인 설정이 있으면 같은 줄에 동일한 크기의 아이콘 버튼을 표시한다", () => {
+    mockCanUseGoogleLogin = true;
+    const { getByTestId, queryByText } = render(<LoginScreen />);
+    const row = getByTestId("login-buttons");
+    const buttons = within(row);
+    const kakao = buttons.getByRole("button", { name: "카카오 소셜로그인" });
+    const google = buttons.getByRole("button", { name: "Google 소셜로그인" });
+
+    expect(row).toHaveStyle({ flexDirection: "row" });
+    expect(kakao).toHaveStyle({ width: 64, height: 64 });
+    expect(google).toHaveStyle({ width: 64, height: 64 });
+    expect(queryByText(/로그인/)).toBeNull();
+    fireEvent.press(google);
+    expect(mockHandleGoogleLogin).toHaveBeenCalledTimes(1);
   });
 });

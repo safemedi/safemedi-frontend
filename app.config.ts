@@ -1,6 +1,7 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 const KAKAO_LOGIN_PLUGIN_NAME = "@react-native-seoul/kakao-login";
+const GOOGLE_LOGIN_PLUGIN_NAME = "@react-native-google-signin/google-signin";
 const EXPO_BUILD_PROPERTIES_PLUGIN_NAME = "expo-build-properties";
 const EXPO_LOCATION_PLUGIN_NAME = "expo-location";
 const SENTRY_PLUGIN_NAME = "@sentry/react-native/expo";
@@ -52,6 +53,7 @@ function stripManagedPlugins(plugins: readonly PluginEntry[]): PluginEntry[] {
     const pluginName = getPluginName(plugin);
     return (
       pluginName !== KAKAO_LOGIN_PLUGIN_NAME &&
+      pluginName !== GOOGLE_LOGIN_PLUGIN_NAME &&
       pluginName !== EXPO_BUILD_PROPERTIES_PLUGIN_NAME &&
       pluginName !== EXPO_LOCATION_PLUGIN_NAME
     );
@@ -63,6 +65,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const appId = "com.safemedi.e2e";
   const existingPlugins = stripManagedPlugins((config.plugins ?? []) as PluginEntry[]);
   const existingInfoPlist = config.ios?.infoPlist ?? {};
+  const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
+  const googleIosUrlScheme = googleIosClientId?.split(".").reverse().join(".");
+  const googleLoginPlugins: PluginEntry[] =
+    !e2e && googleIosUrlScheme
+      ? [[GOOGLE_LOGIN_PLUGIN_NAME, { iosUrlScheme: googleIosUrlScheme }]]
+      : [];
 
   return {
     ...config,
@@ -100,6 +108,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "./plugins/withAndroidR8Optimization.js",
       "./plugins/withSentryPrivacy.js",
       ...existingPlugins,
+      ...googleLoginPlugins,
       ...(e2e ? [] : ["./plugins/withIosFirebase.js", "./plugins/withAndroidFcm.js"]),
       "./plugins/withIosPodDeploymentTarget.js",
       [

@@ -13,7 +13,7 @@ type KyRequestError = {
   request?: Request;
 };
 
-const SENSITIVE_LOG_KEYS = new Set(["accessToken", "refreshToken", "deviceToken"]);
+const SENSITIVE_LOG_KEYS = new Set(["accessToken", "refreshToken", "idToken", "deviceToken"]);
 
 function maskSensitiveFieldsForLog(value: unknown, seen: WeakSet<object> = new WeakSet()): unknown {
   if (Array.isArray(value)) {
