@@ -363,20 +363,28 @@ describe("api/client", () => {
     logSpy.mockRestore();
   });
 
-  it("dev 로그는 Google 로그인 요청의 idToken을 마스킹한다", async () => {
+  it.each([
+    ["google", { idToken: "secret-google-token" }, { idToken: "***" }],
+    [
+      "apple",
+      { authorizationCode: "apple-code", nonce: "apple-nonce" },
+      {
+        authorizationCode: "***",
+        nonce: "***",
+      },
+    ],
+  ])("dev 로그는 %s 로그인 요청의 인증 정보를 마스킹한다", async (provider, body, masked) => {
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
     (global as { __DEV__?: boolean }).__DEV__ = true;
     const options = loadClient();
-    const request = new Request("https://api.example.com/api/v1/auth/login/google", {
+    const request = new Request(`https://api.example.com/api/v1/auth/login/${provider}`, {
       method: "POST",
-      body: JSON.stringify({ idToken: "secret-google-token" }),
+      body: JSON.stringify(body),
     });
 
     await options.hooks.beforeRequest[0]?.(createBeforeRequestState(request));
 
-    expect(logSpy).toHaveBeenCalledWith("[api] → POST [redacted]", {
-      idToken: "***",
-    });
+    expect(logSpy).toHaveBeenCalledWith("[api] → POST [redacted]", masked);
     logSpy.mockRestore();
   });
 

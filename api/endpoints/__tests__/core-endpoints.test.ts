@@ -75,12 +75,24 @@ describe("api/endpoints core modules", () => {
     const expected = { accessToken: "new-token" };
     mockApiPost.mockReturnValueOnce({ json: jest.fn(async () => expected) });
 
-    const result = await postSocialLogin("kakao", "social-token");
+    const result = await postSocialLogin({ provider: "kakao", accessToken: "social-token" });
 
     expect(mockApiPost).toHaveBeenCalledWith(apiPaths.authLogin("kakao"), {
       json: { accessToken: "social-token" },
     });
     expect(result).toEqual(expected);
+  });
+
+  it("Apple 로그인은 승인 코드와 nonce를 보내고 자동 재시도를 비활성화한다", async () => {
+    mockApiPost.mockReturnValueOnce({ json: jest.fn(async () => ({})) });
+
+    await postSocialLogin({ provider: "apple", authorizationCode: "apple-code", nonce: "nonce" });
+
+    expect(mockApiPost).toHaveBeenCalledWith(apiPaths.authLogin("apple"), {
+      json: { authorizationCode: "apple-code", nonce: "nonce" },
+      retry: 0,
+      context: { skipAuthRefresh: true },
+    });
   });
 
   it("auth logout endpoint를 deviceToken payload로 호출한다", async () => {

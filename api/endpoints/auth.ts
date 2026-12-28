@@ -8,13 +8,15 @@ import type {
   SocialLoginResponse,
 } from "@/api/types/auth";
 
-export async function postSocialLogin(
-  provider: SocialLoginCredentials["provider"],
-  token: string,
-): Promise<SocialLoginResponse> {
+export async function postSocialLogin({
+  provider,
+  ...body
+}: SocialLoginCredentials): Promise<SocialLoginResponse> {
   return api
     .post(apiPaths.authLogin(provider), {
-      json: provider === "google" ? { idToken: token } : { accessToken: token },
+      json: body,
+      // Apple 승인 코드는 한 번만 사용할 수 있으므로 실패하면 새 인증이 필요하다.
+      ...(provider === "apple" ? { retry: 0, context: { skipAuthRefresh: true } } : {}),
     })
     .json<SocialLoginResponse>();
 }
