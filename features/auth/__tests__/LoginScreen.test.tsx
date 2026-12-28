@@ -4,6 +4,7 @@ import { LoginScreen } from "../LoginScreen";
 
 const mockHandleKakaoLogin = jest.fn();
 const mockHandleGoogleLogin = jest.fn();
+const mockHandleAppleLogin = jest.fn();
 const mockRetry = jest.fn();
 
 let mockAuthState:
@@ -28,6 +29,17 @@ jest.mock("expo-linear-gradient", () => {
   return {
     LinearGradient: ({ children }: { children: React.ReactNode }) =>
       React.createElement(View, null, children),
+  };
+});
+
+jest.mock("expo-apple-authentication", () => {
+  const React = require("react");
+  const { Pressable } = require("react-native");
+  return {
+    AppleAuthenticationButton: ({ onPress }: { onPress: () => void }) =>
+      React.createElement(Pressable, { accessibilityLabel: "Apple 로그인", onPress }),
+    AppleAuthenticationButtonStyle: { BLACK: 1 },
+    AppleAuthenticationButtonType: { SIGN_IN: 0 },
   };
 });
 
@@ -59,13 +71,16 @@ jest.mock("@/hooks/useAuthRouteState", () => ({
 
 let mockIsLoggingIn = false;
 let mockCanUseGoogleLogin = false;
+let mockCanUseAppleLogin = false;
 
 jest.mock("../useLoginViewModel", () => ({
   useLoginViewModel: () => ({
+    canUseAppleLogin: mockCanUseAppleLogin,
     canUseGoogleLogin: mockCanUseGoogleLogin,
     isLoggingIn: mockIsLoggingIn,
     handleGoogleLogin: mockHandleGoogleLogin,
     handleKakaoLogin: mockHandleKakaoLogin,
+    handleAppleLogin: mockHandleAppleLogin,
   }),
 }));
 
@@ -76,6 +91,7 @@ describe("LoginScreen", () => {
     mockAuthState = { kind: "redirect", href: "/(auth)/login" };
     mockIsLoggingIn = false;
     mockCanUseGoogleLogin = false;
+    mockCanUseAppleLogin = false;
   });
 
   it("loading 상태에서는 AuthGateView를 렌더링한다", () => {
@@ -104,12 +120,24 @@ describe("LoginScreen", () => {
   });
 
   it("로그인 진행 중에는 버튼 대신 로딩 스피너를 표시한다", () => {
+    mockCanUseAppleLogin = true;
     mockCanUseGoogleLogin = true;
     mockIsLoggingIn = true;
     const { getByLabelText, queryByLabelText } = render(<LoginScreen />);
     expect(getByLabelText("로그인 진행 중")).toBeTruthy();
     expect(queryByLabelText("카카오 소셜로그인")).toBeNull();
     expect(queryByLabelText("Google 소셜로그인")).toBeNull();
+    expect(queryByLabelText("Apple 로그인")).toBeNull();
+  });
+
+  it("Apple 로그인을 지원할 때만 Apple 로그인 버튼을 표시한다", () => {
+    const { getByLabelText, queryByLabelText, rerender } = render(<LoginScreen />);
+    expect(queryByLabelText("Apple 로그인")).toBeNull();
+
+    mockCanUseAppleLogin = true;
+    rerender(<LoginScreen />);
+    fireEvent.press(getByLabelText("Apple 로그인"));
+    expect(mockHandleAppleLogin).toHaveBeenCalledTimes(1);
   });
 
   it("Google 로그인 설정이 있으면 같은 줄에 동일한 크기의 아이콘 버튼을 표시한다", () => {

@@ -1,6 +1,8 @@
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { login } from "@react-native-seoul/kakao-login";
-import { useRef, useState } from "react";
+import * as AppleAuthentication from "expo-apple-authentication";
+import { CryptoDigestAlgorithm, digestStringAsync, randomUUID } from "expo-crypto";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Platform } from "react-native";
 import { getApiErrorMessage } from "@/api/error";
 import { useLoginMutation } from "@/api/queries/user";
@@ -8,8 +10,10 @@ import type { SocialLoginCredentials } from "@/api/types/auth";
 import { type Scenario, testSession } from "@/constants/e2e";
 
 export interface LoginViewModel {
+  canUseAppleLogin: boolean;
   canUseGoogleLogin: boolean;
   isLoggingIn: boolean;
+  handleAppleLogin: () => Promise<void>;
   handleGoogleLogin: () => Promise<void>;
   handleKakaoLogin: (scenario?: Scenario) => Promise<void>;
 }
@@ -25,8 +29,11 @@ function isKakaoLoginCancelled(error: unknown): boolean {
 
 export function useLoginViewModel(): LoginViewModel {
   const loginMutation = useLoginMutation();
+  const [isAppleLoginAvailable, setIsAppleLoginAvailable] = useState(false);
   const [isAuthorizing, setIsAuthorizing] = useState(false);
   const loginInProgress = useRef(false);
+  const shouldCheckAppleLogin = Platform.OS === "ios" && process.env.EXPO_PUBLIC_APP_ENV !== "e2e";
+  const canUseAppleLogin = shouldCheckAppleLogin && isAppleLoginAvailable;
   const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
   const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
   const canUseGoogleLogin =
@@ -35,6 +42,22 @@ export function useLoginViewModel(): LoginViewModel {
       googleWebClientId &&
         (Platform.OS === "android" || (Platform.OS === "ios" && googleIosClientId)),
     );
+
+  useEffect(() => {
+    if (!shouldCheckAppleLogin) return;
+
+    let active = true;
+    AppleAuthentication.isAvailableAsync()
+      .then((available) => {
+        if (active) setIsAppleLoginAvailable(available);
+      })
+      .catch(() => {
+        if (active) setIsAppleLoginAvailable(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [shouldCheckAppleLogin]);
 
   async function signIn(getCredentials: () => Promise<SocialLoginCredentials | null>) {
     if (loginInProgress.current || loginMutation.isPending) return;
@@ -86,9 +109,36 @@ export function useLoginViewModel(): LoginViewModel {
     });
   }
 
+  async function handleAppleLogin() {
+    if (!canUseAppleLogin) return;
+
+    await signIn(async () => {
+      const nonce = randomUUID();
+      const nonceHash = await digestStringAsync(CryptoDigestAlgorithm.SHA256, nonce);
+
+      try {
+        const { authorizationCode } = await AppleAuthentication.signInAsync({ nonce: nonceHash });
+        if (!authorizationCode) throw new Error("Apple 로그인에서 승인 코드를 받지 못했습니다.");
+        return { provider: "apple", authorizationCode, nonce };
+      } catch (error) {
+        if (
+          error &&
+          typeof error === "object" &&
+          "code" in error &&
+          error.code === "ERR_REQUEST_CANCELED"
+        ) {
+          return null;
+        }
+        throw error;
+      }
+    });
+  }
+
   return {
+    canUseAppleLogin,
     canUseGoogleLogin,
     isLoggingIn: isAuthorizing || loginMutation.isPending,
+    handleAppleLogin,
     handleGoogleLogin,
     handleKakaoLogin,
   };

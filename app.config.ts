@@ -1,7 +1,9 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { withRunOnce } from "expo/config-plugins";
 
 const KAKAO_LOGIN_PLUGIN_NAME = "@react-native-seoul/kakao-login";
 const GOOGLE_LOGIN_PLUGIN_NAME = "@react-native-google-signin/google-signin";
+const APPLE_LOGIN_PLUGIN_NAME = "expo-apple-authentication";
 const EXPO_BUILD_PROPERTIES_PLUGIN_NAME = "expo-build-properties";
 const EXPO_LOCATION_PLUGIN_NAME = "expo-location";
 const SENTRY_PLUGIN_NAME = "@sentry/react-native/expo";
@@ -54,6 +56,7 @@ function stripManagedPlugins(plugins: readonly PluginEntry[]): PluginEntry[] {
     return (
       pluginName !== KAKAO_LOGIN_PLUGIN_NAME &&
       pluginName !== GOOGLE_LOGIN_PLUGIN_NAME &&
+      pluginName !== APPLE_LOGIN_PLUGIN_NAME &&
       pluginName !== EXPO_BUILD_PROPERTIES_PLUGIN_NAME &&
       pluginName !== EXPO_LOCATION_PLUGIN_NAME
     );
@@ -72,7 +75,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ? [[GOOGLE_LOGIN_PLUGIN_NAME, { iosUrlScheme: googleIosUrlScheme }]]
       : [];
 
-  return {
+  const appConfig: ExpoConfig = {
     ...config,
     name: e2e ? "SafeMedi E2E" : (config.name ?? DEFAULT_APP_NAME),
     ...(e2e ? { scheme: "safemedi-e2e" } : {}),
@@ -82,6 +85,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(e2e
         ? { bundleIdentifier: appId, associatedDomains: [] }
         : { googleServicesFile: GOOGLE_SERVICES_PLIST }),
+      usesAppleSignIn: !e2e,
       entitlements: {
         ...config.ios?.entitlements,
         "aps-environment":
@@ -109,7 +113,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "./plugins/withSentryPrivacy.js",
       ...existingPlugins,
       ...googleLoginPlugins,
-      ...(e2e ? [] : ["./plugins/withIosFirebase.js", "./plugins/withAndroidFcm.js"]),
+      ...(e2e
+        ? []
+        : [APPLE_LOGIN_PLUGIN_NAME, "./plugins/withIosFirebase.js", "./plugins/withAndroidFcm.js"]),
       "./plugins/withIosPodDeploymentTarget.js",
       [
         KAKAO_LOGIN_PLUGIN_NAME,
@@ -154,4 +160,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
     ],
   };
+
+  // Expo가 설치된 Apple 플러그인을 자동 적용하므로 E2E 앱에서는 실행을 건너뛴다.
+  return e2e
+    ? withRunOnce(appConfig, { name: APPLE_LOGIN_PLUGIN_NAME, plugin: (config) => config })
+    : appConfig;
 };

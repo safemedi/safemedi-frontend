@@ -1,3 +1,8 @@
+import {
+  AppleAuthenticationButton,
+  AppleAuthenticationButtonStyle,
+  AppleAuthenticationButtonType,
+} from "expo-apple-authentication";
 import { LinearGradient } from "expo-linear-gradient";
 import { Redirect } from "expo-router";
 import { Button, Image, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -39,6 +44,7 @@ const styles = StyleSheet.create({
   // 기존 카카오 로그인 이미지에서 말풍선 영역을 표시한다.
   kakaoImage: { position: "absolute", width: 292.8, height: 72, left: -21.6, top: -20 },
   googleImage: { width: "100%", height: "100%" },
+  appleButton: { width: 200, height: 48, marginTop: 12 },
 });
 
 function getIntroImageLayout(windowWidth: number) {
@@ -59,8 +65,14 @@ function getIntroImageLayout(windowWidth: number) {
 export function LoginScreen() {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const authState = useAuthRouteState();
-  const { canUseGoogleLogin, isLoggingIn, handleKakaoLogin, handleGoogleLogin } =
-    useLoginViewModel();
+  const {
+    canUseAppleLogin,
+    canUseGoogleLogin,
+    isLoggingIn,
+    handleAppleLogin,
+    handleKakaoLogin,
+    handleGoogleLogin,
+  } = useLoginViewModel();
 
   const { displayWidth: introDisplayWidth, displayHeight: introDisplayHeight } =
     getIntroImageLayout(windowWidth);
@@ -125,6 +137,15 @@ export function LoginScreen() {
               </>
             )}
           </View>
+          {canUseAppleLogin && !isLoggingIn && (
+            <AppleAuthenticationButton
+              buttonType={AppleAuthenticationButtonType.SIGN_IN}
+              buttonStyle={AppleAuthenticationButtonStyle.BLACK}
+              cornerRadius={7}
+              style={styles.appleButton}
+              onPress={() => void handleAppleLogin()}
+            />
+          )}
         </View>
         {testSession && !isLoggingIn && (
           <View
