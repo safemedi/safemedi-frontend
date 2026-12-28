@@ -1,12 +1,8 @@
-import {
-  AppleAuthenticationButton,
-  AppleAuthenticationButtonStyle,
-  AppleAuthenticationButtonType,
-} from "expo-apple-authentication";
 import { LinearGradient } from "expo-linear-gradient";
 import { Redirect } from "expo-router";
 import { Button, Image, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { YStack } from "tamagui";
+import AppleLoginIcon from "@/assets/images/appleLoginIcon.png";
 import GoogleLoginIcon from "@/assets/images/googleLoginIcon.png";
 import IntroContentImage from "@/assets/images/introContent.png";
 import KakaoButtonImage from "@/assets/images/kakaoLoginButton.png";
@@ -43,8 +39,7 @@ const styles = StyleSheet.create({
   kakaoIcon: { width: 32, height: 32, overflow: "hidden" },
   // 기존 카카오 로그인 이미지에서 말풍선 영역을 표시한다.
   kakaoImage: { position: "absolute", width: 292.8, height: 72, left: -21.6, top: -20 },
-  googleImage: { width: "100%", height: "100%" },
-  appleButton: { width: 200, height: 48, marginTop: 12 },
+  loginIcon: { width: "100%", height: "100%" },
 });
 
 function getIntroImageLayout(windowWidth: number) {
@@ -131,21 +126,23 @@ export function LoginScreen() {
                     onPress={() => void handleGoogleLogin()}
                     style={({ pressed }) => [styles.loginButton, pressed && styles.pressed]}
                   >
-                    <Image source={GoogleLoginIcon} style={styles.googleImage} />
+                    <Image source={GoogleLoginIcon} style={styles.loginIcon} />
+                  </Pressable>
+                )}
+                {canUseAppleLogin && (
+                  <Pressable
+                    testID="login-apple"
+                    accessibilityLabel="Apple 로그인"
+                    accessibilityRole="button"
+                    onPress={() => void handleAppleLogin()}
+                    style={({ pressed }) => [styles.loginButton, pressed && styles.pressed]}
+                  >
+                    <Image source={AppleLoginIcon} style={styles.loginIcon} />
                   </Pressable>
                 )}
               </>
             )}
           </View>
-          {canUseAppleLogin && !isLoggingIn && (
-            <AppleAuthenticationButton
-              buttonType={AppleAuthenticationButtonType.SIGN_IN}
-              buttonStyle={AppleAuthenticationButtonStyle.BLACK}
-              cornerRadius={7}
-              style={styles.appleButton}
-              onPress={() => void handleAppleLogin()}
-            />
-          )}
         </View>
         {testSession && !isLoggingIn && (
           <View

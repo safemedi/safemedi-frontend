@@ -32,17 +32,6 @@ jest.mock("expo-linear-gradient", () => {
   };
 });
 
-jest.mock("expo-apple-authentication", () => {
-  const React = require("react");
-  const { Pressable } = require("react-native");
-  return {
-    AppleAuthenticationButton: ({ onPress }: { onPress: () => void }) =>
-      React.createElement(Pressable, { accessibilityLabel: "Apple 로그인", onPress }),
-    AppleAuthenticationButtonStyle: { BLACK: 1 },
-    AppleAuthenticationButtonType: { SIGN_IN: 0 },
-  };
-});
-
 jest.mock("tamagui", () => {
   const React = require("react");
   const { View } = require("react-native");
@@ -130,25 +119,30 @@ describe("LoginScreen", () => {
     expect(queryByLabelText("Apple 로그인")).toBeNull();
   });
 
-  it("Apple 로그인을 지원할 때만 Apple 로그인 버튼을 표시한다", () => {
-    const { getByLabelText, queryByLabelText, rerender } = render(<LoginScreen />);
-    expect(queryByLabelText("Apple 로그인")).toBeNull();
-
+  it("Apple 로그인을 지원하면 같은 줄에 동일한 크기의 Apple 버튼을 표시한다", () => {
     mockCanUseAppleLogin = true;
-    rerender(<LoginScreen />);
-    fireEvent.press(getByLabelText("Apple 로그인"));
+    mockCanUseGoogleLogin = true;
+    const { getByTestId } = render(<LoginScreen />);
+    const buttons = within(getByTestId("login-buttons"));
+    const apple = buttons.getByRole("button", { name: "Apple 로그인" });
+
+    expect(buttons.getAllByRole("button")).toHaveLength(3);
+    expect(apple).toHaveStyle({ width: 64, height: 64 });
+    fireEvent.press(apple);
     expect(mockHandleAppleLogin).toHaveBeenCalledTimes(1);
   });
 
-  it("Google 로그인 설정이 있으면 같은 줄에 동일한 크기의 아이콘 버튼을 표시한다", () => {
+  it("Apple 로그인을 지원하지 않으면 카카오와 Google 버튼만 가운데 정렬한다", () => {
     mockCanUseGoogleLogin = true;
-    const { getByTestId, queryByText } = render(<LoginScreen />);
+    const { getByTestId, queryByLabelText, queryByText } = render(<LoginScreen />);
     const row = getByTestId("login-buttons");
     const buttons = within(row);
     const kakao = buttons.getByRole("button", { name: "카카오 소셜로그인" });
     const google = buttons.getByRole("button", { name: "Google 소셜로그인" });
 
-    expect(row).toHaveStyle({ flexDirection: "row" });
+    expect(row).toHaveStyle({ flexDirection: "row", justifyContent: "center" });
+    expect(buttons.getAllByRole("button")).toHaveLength(2);
+    expect(queryByLabelText("Apple 로그인")).toBeNull();
     expect(kakao).toHaveStyle({ width: 64, height: 64 });
     expect(google).toHaveStyle({ width: 64, height: 64 });
     expect(queryByText(/로그인/)).toBeNull();
