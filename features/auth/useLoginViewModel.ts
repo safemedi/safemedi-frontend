@@ -2,7 +2,6 @@ import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { login } from "@react-native-seoul/kakao-login";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { CryptoDigestAlgorithm, digestStringAsync, randomUUID } from "expo-crypto";
-import { requireOptionalNativeModule } from "expo-modules-core";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Platform } from "react-native";
 import { getApiErrorMessage } from "@/api/error";
@@ -17,15 +16,6 @@ export interface LoginViewModel {
   handleAppleLogin: () => Promise<void>;
   handleGoogleLogin: () => Promise<void>;
   handleKakaoLogin: (scenario?: Scenario) => Promise<void>;
-}
-
-interface AppUrlSchemesModule {
-  readonly schemes: readonly string[];
-}
-
-function hasIosUrlScheme(scheme: string): boolean {
-  const appUrlSchemes = requireOptionalNativeModule<AppUrlSchemesModule>("SafeMediAppUrlSchemes");
-  return appUrlSchemes?.schemes.includes(scheme) ?? false;
 }
 
 function isKakaoLoginCancelled(error: unknown): boolean {
@@ -46,13 +36,11 @@ export function useLoginViewModel(): LoginViewModel {
   const canUseAppleLogin = shouldCheckAppleLogin && isAppleLoginAvailable;
   const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
   const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
-  const googleIosUrlScheme = googleIosClientId?.split(".").reverse().join(".");
   const canUseGoogleLogin =
     process.env.EXPO_PUBLIC_APP_ENV !== "e2e" &&
     Boolean(
       googleWebClientId &&
-        (Platform.OS === "android" ||
-          (Platform.OS === "ios" && googleIosUrlScheme && hasIosUrlScheme(googleIosUrlScheme))),
+        (Platform.OS === "android" || (Platform.OS === "ios" && googleIosClientId)),
     );
 
   useEffect(() => {
