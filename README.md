@@ -110,6 +110,12 @@ yarn dev
 
 네이티브 의존성이나 네이티브 앱 설정을 변경한 경우 개발 앱을 다시 빌드합니다.
 
+Apple 로그인을 확인하려면 `com.safemedi` App ID에 Sign in with Apple을 활성화하고 같은 Bundle ID를 백엔드의 `APPLE_CLIENT_ID`로 설정합니다.
+
+기존 `ios/` 디렉터리가 있으면 `yarn expo prebuild --platform ios`를 먼저 실행해 Apple 로그인 entitlement를 반영합니다. `ios/`가 없는 최초 빌드에서는 `yarn ios --device`가 prebuild를 자동으로 실행합니다.
+
+`yarn ios --device`로 개발 앱을 빌드한 뒤 iPhone에서 첫 로그인, 로그아웃 후 재로그인, 회원 탈퇴 후 Apple 연결 해제를 확인합니다.
+
 ### 주요 명령어
 
 | 작업 | 명령어 |

@@ -1,8 +1,10 @@
+import type { SocialLoginCredentials } from "@/api/types/auth";
+
 /**
  * SAF-26 API 경로. `baseUrl`은 호스트 루트이며, 여기 값은 `/api/v1/...` 로 시작합니다.
  */
 export const apiPaths = {
-  authLogin: (provider: "kakao" | "naver") => `/api/v1/auth/login/${provider}`,
+  authLogin: (provider: SocialLoginCredentials["provider"]) => `/api/v1/auth/login/${provider}`,
   authLogout: "/api/v1/auth/logout",
   authReissue: "/api/v1/auth/reissue",
   usersMeTutorial: "/api/v1/users/me/tutorial",

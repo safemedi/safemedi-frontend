@@ -3,9 +3,8 @@ const { dependencies } = require("../react-native.config");
 it.each([
   "@react-native-firebase/app",
   "@react-native-firebase/messaging",
-])("%s의 자동 연결을 Android와 iOS 모두 허용한다", (name) => {
-  expect(dependencies[name].platforms.android).toBeUndefined();
-  expect(dependencies[name].platforms.ios).toBeUndefined();
+])("일반 빌드는 %s 패키지의 자동 연결 설정을 사용한다", (name) => {
+  expect(dependencies[name]).toBeUndefined();
 });
 
 it("E2E는 양쪽 모두 Firebase 자동 연결을 비활성화한다", () => {

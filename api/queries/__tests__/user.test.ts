@@ -10,7 +10,7 @@ import {
 } from "../user";
 
 const mockUseQueryClient = useQueryClient as jest.MockedFunction<typeof useQueryClient>;
-const mockPostSocialLogin = jest.fn<Promise<unknown>, [unknown, unknown]>();
+const mockPostSocialLogin = jest.fn<Promise<unknown>, [unknown]>();
 const mockFetchUserProfile = jest.fn<Promise<unknown>, []>();
 const mockFetchUserProfileWithAccessToken = jest.fn<Promise<unknown>, [unknown]>();
 const mockPostTutorialRegistration = jest.fn<Promise<unknown>, [unknown]>();
@@ -34,8 +34,7 @@ jest.mock("@tanstack/react-query", () => ({
 }));
 
 jest.mock("@/api/endpoints/auth", () => ({
-  postSocialLogin: (provider: unknown, accessToken: unknown) =>
-    mockPostSocialLogin(provider, accessToken),
+  postSocialLogin: (credentials: unknown) => mockPostSocialLogin(credentials),
 }));
 
 jest.mock("@/api/endpoints/tutorial", () => ({
@@ -137,7 +136,10 @@ describe("api/queries/user", () => {
     expect(payload.accessToken).toBe("new-token");
     expect(payload.refreshToken).toBe("new-refresh-token");
     expect(payload.isTutorialCompleted).toBe(true);
-    expect(mockPostSocialLogin).toHaveBeenCalledWith("kakao", "kakao-token");
+    expect(mockPostSocialLogin).toHaveBeenCalledWith({
+      provider: "kakao",
+      accessToken: "kakao-token",
+    });
     expect(mockFetchUserProfileWithAccessToken).toHaveBeenCalledWith("new-token");
 
     mutation.onSuccess(payload);

@@ -9,6 +9,7 @@ import {
 } from "@/api/endpoints/user";
 import type { UpdateUserProfileVariables } from "@/api/queries/optimisticUserProfile";
 import { queryKeys } from "@/api/query-keys";
+import type { SocialLoginCredentials } from "@/api/types/auth";
 import type { TutorialRegistrationBody } from "@/api/types/tutorial";
 import type { UserProfile } from "@/api/types/user";
 import { useSessionStore } from "@/stores/sessionStore";
@@ -36,14 +37,9 @@ export function useLoginMutation() {
   const setTutorialCompleted = useSessionStore((s) => s.setTutorialCompleted);
 
   return useMutation({
-    mutationFn: async ({
-      provider,
-      accessToken,
-    }: {
-      provider: "kakao" | "naver";
-      accessToken: string;
-    }) => {
-      const loginResponse = await postSocialLogin(provider, accessToken);
+    mutationKey: queryKeys.auth.login,
+    mutationFn: async (credentials: SocialLoginCredentials) => {
+      const loginResponse = await postSocialLogin(credentials);
       if (!loginResponse?.accessToken) {
         throw new Error("로그인 응답에 accessToken이 없습니다.");
       }
