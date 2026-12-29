@@ -79,12 +79,17 @@ EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY=your-kakao-native-app-key
 EXPO_PUBLIC_KAKAO_MAP_JS_KEY=your-kakao-javascript-key
 EXPO_PUBLIC_USE_MOCK_API=false
 
+# Google 로그인용 OAuth Client ID
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=your-ios-client-id.apps.googleusercontent.com
+
 # 빌드할 플랫폼에 해당하는 Firebase 설정 파일 경로
 GOOGLE_SERVICES_JSON=./google-services.json
 GOOGLE_SERVICES_PLIST=./GoogleService-Info.plist
 ```
 
 Firebase 설정 파일은 팀에서 전달받아 해당 경로에 배치합니다. Kakao·Firebase의 앱 등록 정보도 빌드 대상과 일치해야 합니다.
+Google 로그인은 Android와 iOS 모두 백엔드의 `GOOGLE_OAUTH_CLIENT_ID`와 같은 Web Client ID를 사용합니다. iOS에는 앱의 Bundle ID로 등록한 iOS Client ID도 설정합니다. Android에는 앱의 패키지명과 빌드 서명 인증서의 SHA-1을 Google OAuth에 등록합니다. EAS 빌드에서는 해당 EAS 환경에도 Client ID를 설정합니다.
 실기기에서 실행할 때는 기기에서 접근할 수 있는 API 주소를 사용합니다.
 
 `EXPO_PUBLIC_*` 값은 앱 번들에 포함되므로 서버 비밀 키나 인증 토큰을 넣지 않습니다.
@@ -110,7 +115,15 @@ yarn dev
 
 네이티브 의존성이나 네이티브 앱 설정을 변경한 경우 개발 앱을 다시 빌드합니다.
 
-Apple 로그인을 확인하려면 `com.safemedi` App ID에 Sign in with Apple을 활성화하고 같은 Bundle ID를 백엔드의 `APPLE_CLIENT_ID`로 설정합니다. `yarn ios --device`로 개발 앱을 다시 빌드한 뒤 iPhone에서 첫 로그인, 로그아웃 후 재로그인, 회원 탈퇴 후 Apple 연결 해제를 확인합니다.
+Google iOS Client ID를 추가하거나 변경했거나 Apple 로그인을 처음 설정한 경우, 기존 `ios/` 프로젝트에 네이티브 설정을 반영하고 iPhone에 다시 설치합니다. iOS 앱에 현재 Google Client ID의 콜백 URL scheme이 등록되어 있어야 Google 로그인 버튼이 표시됩니다.
+
+```bash
+yarn expo prebuild --platform ios
+(cd ios && pod install)
+yarn ios --device
+```
+
+Apple 로그인을 확인하려면 빌드 전에 `com.safemedi` App ID에 Sign in with Apple을 활성화하고 같은 Bundle ID를 백엔드의 `APPLE_CLIENT_ID`로 설정합니다. iPhone에서 첫 로그인, 로그아웃 후 재로그인, 회원 탈퇴 후 Apple 연결 해제를 확인합니다.
 
 ### 주요 명령어
 

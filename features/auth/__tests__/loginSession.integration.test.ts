@@ -108,54 +108,68 @@ it("Apple 로그인을 취소하면 요청과 오류 알림 없이 버튼을 다
   }
 });
 
-it("Google ID 토큰으로 로그인하고 신규 사용자의 세션과 프로필을 저장한다", async () => {
-  jest.mocked(GoogleSignin.hasPlayServices).mockResolvedValue(true);
-  jest.mocked(GoogleSignin.signIn).mockResolvedValue({
-    type: "success",
-    data: {
-      idToken: "google-id-token",
-      serverAuthCode: null,
-      scopes: [],
-      user: {
-        id: "google-user",
-        name: null,
-        email: "test@example.com",
-        photo: null,
-        givenName: null,
-        familyName: null,
+describe("Android Google 로그인", () => {
+  let restorePlatform: () => void;
+
+  beforeEach(() => {
+    const platform = jest.replaceProperty(Platform, "OS", "android");
+    restorePlatform = () => platform.restore();
+  });
+
+  afterEach(() => restorePlatform());
+
+  it("Google ID 토큰으로 로그인하고 신규 사용자의 세션과 프로필을 저장한다", async () => {
+    jest.mocked(GoogleSignin.hasPlayServices).mockResolvedValue(true);
+    jest.mocked(GoogleSignin.signIn).mockResolvedValue({
+      type: "success",
+      data: {
+        idToken: "google-id-token",
+        serverAuthCode: null,
+        scopes: [],
+        user: {
+          id: "google-user",
+          name: null,
+          email: "test@example.com",
+          photo: null,
+          givenName: null,
+          familyName: null,
+        },
       },
-    },
+    });
+    respond("POST", paths.authLogin("google"), {
+      body: { ...tokens, isTutorialCompleted: false },
+    });
+    respond("GET", paths.usersMe, { body: { displayName: "신규 사용자" } });
+
+    const { client, result } = renderViewModel(useLoginViewModel);
+    expect(result.current.canUseGoogleLogin).toBe(true);
+    await act(() => result.current.handleGoogleLogin());
+
+    expect(GoogleSignin.configure).toHaveBeenCalledWith({
+      webClientId: "web-client",
+      iosClientId: "ios-client",
+    });
+    expect(GoogleSignin.hasPlayServices).toHaveBeenCalledWith({
+      showPlayServicesUpdateDialog: true,
+    });
+    expect(new URL(requests[0].url).pathname).toBe(paths.authLogin("google"));
+    expect(await requests[0].json()).toEqual({ idToken: "google-id-token" });
+    expect(requests[1].headers.get("authorization")).toBe("Bearer first");
+    expect(useSessionStore.getState()).toMatchObject({ ...tokens, isTutorialCompleted: false });
+    expect(client.getQueryData(queryKeys.user.me)).toMatchObject({ displayName: "신규 사용자" });
   });
-  respond("POST", paths.authLogin("google"), {
-    body: { ...tokens, isTutorialCompleted: false },
+
+  it("Google 계정 선택을 취소하면 세션 요청 없이 로그인 버튼을 다시 활성화한다", async () => {
+    jest.mocked(GoogleSignin.hasPlayServices).mockResolvedValue(true);
+    jest.mocked(GoogleSignin.signIn).mockResolvedValue({ type: "cancelled", data: null });
+
+    const { result } = renderViewModel(useLoginViewModel);
+    await act(() => result.current.handleGoogleLogin());
+
+    expect(GoogleSignin.signIn).toHaveBeenCalled();
+    expect(requests).toHaveLength(0);
+    expect(result.current.isLoggingIn).toBe(false);
   });
-  respond("GET", paths.usersMe, { body: { displayName: "신규 사용자" } });
-
-  const { client, result } = renderViewModel(useLoginViewModel);
-  expect(result.current.canUseGoogleLogin).toBe(true);
-  await act(() => result.current.handleGoogleLogin());
-
-  expect(GoogleSignin.configure).toHaveBeenCalledWith({
-    webClientId: "web-client",
-    iosClientId: "ios-client",
-  });
-  expect(new URL(requests[0].url).pathname).toBe(paths.authLogin("google"));
-  expect(await requests[0].json()).toEqual({ idToken: "google-id-token" });
-  expect(requests[1].headers.get("authorization")).toBe("Bearer first");
-  expect(useSessionStore.getState()).toMatchObject({ ...tokens, isTutorialCompleted: false });
-  expect(client.getQueryData(queryKeys.user.me)).toMatchObject({ displayName: "신규 사용자" });
-});
-
-it("Google 계정 선택을 취소하면 세션 요청 없이 로그인 버튼을 다시 활성화한다", async () => {
-  jest.mocked(GoogleSignin.hasPlayServices).mockResolvedValue(true);
-  jest.mocked(GoogleSignin.signIn).mockResolvedValue({ type: "cancelled", data: null });
-
-  const { result } = renderViewModel(useLoginViewModel);
-  await act(() => result.current.handleGoogleLogin());
-
-  expect(GoogleSignin.signIn).toHaveBeenCalled();
-  expect(requests).toHaveLength(0);
-  expect(result.current.isLoggingIn).toBe(false);
 });
 
 it("카카오 로그인, 만료 후 프로필 재조회, 로그아웃까지 세션과 캐시를 동기화한다", async () => {
