@@ -135,10 +135,10 @@ describe("LoginScreen", () => {
     mockCanUseAppleLogin = true;
     mockCanUseGoogleLogin = true;
     mockIsLoggingIn = true;
-    const { getByLabelText, queryByLabelText } = render(<LoginScreen />);
+    const { getByLabelText, queryByLabelText, queryByRole } = render(<LoginScreen />);
     expect(getByLabelText("로그인 진행 중")).toBeTruthy();
     expect(queryByLabelText("카카오 로그인")).toBeNull();
-    expect(queryByLabelText("Google 계정으로 로그인")).toBeNull();
+    expect(queryByRole("button", { name: "Google 계정으로 로그인" })).toBeNull();
     expect(queryByLabelText("Apple 로그인")).toBeNull();
   });
 
