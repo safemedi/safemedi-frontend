@@ -94,6 +94,15 @@ describe("profile subcomponents", () => {
     expect(getByText("어머니 (김철수)")).toBeTruthy();
   });
 
+  it.each(["", "   "])("닉네임이 비어 있으면 본인으로 표시한다 (%j)", (name) => {
+    const { getByText } = render(
+      <FamilyProfileItem name={name} relation="본인" isActive avatarGradient={["#000", "#111"]} />,
+    );
+
+    expect(getByText("본인")).toBeTruthy();
+    expect(getByText("현재 활성")).toBeTruthy();
+  });
+
   it("FamilyProfileSection은 추가 이벤트를 전달한다", () => {
     const onAddFamily = jest.fn();
     const profiles = [

@@ -65,7 +65,7 @@ function ItemContent({
         </LinearGradient>
         <View style={styles.textWrap}>
           <Text style={styles.name}>
-            {isActive ? name : relation}
+            {isActive && name?.trim() ? name : relation}
             {!isActive ? <Text style={styles.nickname}> ({name})</Text> : null}
           </Text>
           {isActive ? (
