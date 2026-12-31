@@ -127,15 +127,6 @@ codesign -d --entitlements - --xml "/path/to/SafeMedi.app" 2>/dev/null |
 
 `yarn ios --device`로 개발 앱을 빌드한 뒤 iPhone에서 첫 로그인, 로그아웃 후 재로그인, 회원 탈퇴 후 Apple 연결 해제를 확인합니다.
 
-Google 로그인에서는 앱의 Web Client ID와 백엔드의 `GOOGLE_OAUTH_CLIENT_ID`에 동일한 Web Client ID를 사용합니다. iOS Client ID는 iOS 앱의 Bundle ID에 대응하는 별도 값입니다. 로그인 요청이 `503/AUTH_004`로 실패하면 백엔드 로그에서 Client ID 누락과 Google 공개키 또는 서명 검증 오류를 구분합니다.
-
-iOS에서 `sdk-error code=-2 domain=com.google.GIDSignIn`이 찍히면 Google SDK가 인증 상태를 키체인에 저장하지 못한 것입니다. 시뮬레이터 앱을 기존 개발 서명으로 빌드한 뒤, 앱 서명에 기본 키체인 그룹을 위한 앱 식별자가 있는지 확인합니다.
-
-```bash
-codesign -d --entitlements - --xml "/path/to/SafeMedi.app" 2>/dev/null |
-  grep -Eq '<key>(com\.apple\.)?application-identifier</key>'
-```
-
 ### 주요 명령어
 
 | 작업 | 명령어 |
