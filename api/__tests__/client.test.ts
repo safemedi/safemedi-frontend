@@ -384,7 +384,7 @@ describe("api/client", () => {
 
     await options.hooks.beforeRequest[0]?.(createBeforeRequestState(request));
 
-    expect(logSpy).toHaveBeenCalledWith("[api] → POST [redacted]", masked);
+    expect(logSpy).toHaveBeenCalledWith(`[api] → POST /api/v1/auth/login/${provider}`, masked);
     logSpy.mockRestore();
   });
 
