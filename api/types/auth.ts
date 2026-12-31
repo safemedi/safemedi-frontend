@@ -1,7 +1,21 @@
 export type SocialLoginCredentials =
-  | { provider: "kakao" | "naver"; accessToken: string }
+  | { provider: "naver"; accessToken: string }
+  | SocialConnectionCredentials;
+
+export type SocialConnectionCredentials =
+  | { provider: "kakao"; accessToken: string }
   | { provider: "google"; idToken: string }
   | { provider: "apple"; authorizationCode: string; nonce: string };
+
+export type SocialConnectionProvider = SocialConnectionCredentials["provider"];
+
+export interface SocialConnectionsResponse {
+  providers: string[];
+}
+
+export interface SocialConnectionResponse {
+  provider: string;
+}
 
 /** POST /api/v1/auth/login/:provider */
 export type SocialLoginResponse = {

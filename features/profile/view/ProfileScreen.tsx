@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { YStack } from "tamagui";
 import { ScreenLoadingView } from "@/components/ui/ScreenLoadingView";
 import { layout } from "@/constants/design-tokens";
+import { SocialConnectionsSection } from "@/features/profile/social-connections/SocialConnectionsSection";
 import { ProfileSectionFeedback } from "@/features/profile/view/components/ProfileSectionFeedback";
 import { AppInfoSection } from "./components/AppInfoSection";
 import { FamilyProfileSection } from "./components/FamilyProfileSection";
@@ -68,6 +69,7 @@ export function ProfileScreen() {
         ) : (
           <SettingsSection />
         )}
+        <SocialConnectionsSection />
         <AppInfoSection items={viewModel.appInfoItems} />
         <YStack gap={8}>
           <LogoutButton onPress={viewModel.handleLogout} disabled={viewModel.isWithdrawing} />

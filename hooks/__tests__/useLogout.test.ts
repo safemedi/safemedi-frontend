@@ -72,7 +72,8 @@ describe("useLogout", () => {
     expect(mockRemoveQueries).toHaveBeenCalledWith({ queryKey: ["scan"] });
     expect(mockRemoveQueries).toHaveBeenCalledWith({ queryKey: ["map"] });
     expect(mockRemoveQueries).toHaveBeenCalledWith({ queryKey: ["notification"] });
-    expect(mockRemoveQueries).toHaveBeenCalledTimes(9);
+    expect(mockRemoveQueries).toHaveBeenCalledWith({ queryKey: ["auth", "connections"] });
+    expect(mockRemoveQueries).toHaveBeenCalledTimes(10);
   });
 
   it.each([
@@ -133,7 +134,7 @@ describe("useLogout", () => {
     expect(mockClearRegisteredDeviceToken).toHaveBeenCalledTimes(1);
     expect(mockClearSession).toHaveBeenCalledTimes(1);
     expect(mockClearUser).toHaveBeenCalledTimes(1);
-    expect(mockRemoveQueries).toHaveBeenCalledTimes(9);
+    expect(mockRemoveQueries).toHaveBeenCalledTimes(10);
   });
 
   it("로그아웃 처리 중 중복 호출되면 추가 API 호출을 막는다", async () => {
@@ -174,7 +175,7 @@ describe("useLogout", () => {
     expect(mockClearRegisteredDeviceToken).not.toHaveBeenCalled();
     expect(mockClearSession).toHaveBeenCalledTimes(1);
     expect(mockClearUser).toHaveBeenCalledTimes(1);
-    expect(mockRemoveQueries).toHaveBeenCalledTimes(9);
+    expect(mockRemoveQueries).toHaveBeenCalledTimes(10);
   });
 
   it("로그아웃 API가 실패해도 로컬 로그아웃은 완료한다", async () => {
@@ -189,7 +190,7 @@ describe("useLogout", () => {
     expect(mockClearRegisteredDeviceToken).not.toHaveBeenCalled();
     expect(mockClearSession).toHaveBeenCalledTimes(1);
     expect(mockClearUser).toHaveBeenCalledTimes(1);
-    expect(mockRemoveQueries).toHaveBeenCalledTimes(9);
+    expect(mockRemoveQueries).toHaveBeenCalledTimes(10);
     warnSpy.mockRestore();
   });
 });

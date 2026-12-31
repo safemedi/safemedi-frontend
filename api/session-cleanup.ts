@@ -13,6 +13,7 @@ import { useSessionStore } from "@/stores/sessionStore";
 import { useUserStore } from "@/stores/userStore";
 
 const AUTH_SCOPED_QUERY_KEY_PREFIXES = [
+  queryKeys.auth.connections,
   queryKeys.user.me,
   ["dashboard"],
   ["medications"],

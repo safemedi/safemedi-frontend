@@ -4,6 +4,9 @@ import type {
   LogoutBody,
   LogoutResponse,
   ReissueTokenResponse,
+  SocialConnectionCredentials,
+  SocialConnectionResponse,
+  SocialConnectionsResponse,
   SocialLoginCredentials,
   SocialLoginResponse,
 } from "@/api/types/auth";
@@ -19,6 +22,29 @@ export async function postSocialLogin({
       ...(provider === "apple" ? { retry: 0, context: { skipAuthRefresh: true } } : {}),
     })
     .json<SocialLoginResponse>();
+}
+
+export function fetchSocialConnections(
+  requiredSessionVersion: number,
+  signal?: AbortSignal,
+): Promise<SocialConnectionsResponse> {
+  return api
+    .get(apiPaths.authConnections, { signal, context: { requiredSessionVersion } })
+    .json<SocialConnectionsResponse>();
+}
+
+export function postSocialConnection(
+  { provider, ...body }: SocialConnectionCredentials,
+  requiredSessionVersion: number,
+): Promise<SocialConnectionResponse> {
+  // 제공자 인증 실패도 401이며, Apple 승인 코드는 한 번만 사용할 수 있다.
+  return api
+    .post(apiPaths.authConnection(provider), {
+      json: body,
+      retry: 0,
+      context: { requiredSessionVersion, skipAuthRefresh: true },
+    })
+    .json<SocialConnectionResponse>();
 }
 
 export async function postLogout(body: LogoutBody): Promise<LogoutResponse> {
