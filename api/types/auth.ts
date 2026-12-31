@@ -9,6 +9,11 @@ export type SocialConnectionCredentials =
 
 export type SocialConnectionProvider = SocialConnectionCredentials["provider"];
 
+export interface SocialConnectionCredentialsPair {
+  existingAccount: SocialConnectionCredentials;
+  targetAccount: SocialConnectionCredentials;
+}
+
 export interface SocialConnectionsResponse {
   providers: string[];
 }

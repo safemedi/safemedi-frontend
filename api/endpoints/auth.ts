@@ -4,7 +4,7 @@ import type {
   LogoutBody,
   LogoutResponse,
   ReissueTokenResponse,
-  SocialConnectionCredentials,
+  SocialConnectionCredentialsPair,
   SocialConnectionResponse,
   SocialConnectionsResponse,
   SocialLoginCredentials,
@@ -34,13 +34,15 @@ export function fetchSocialConnections(
 }
 
 export function postSocialConnection(
-  { provider, ...body }: SocialConnectionCredentials,
+  { existingAccount, targetAccount }: SocialConnectionCredentialsPair,
   requiredSessionVersion: number,
 ): Promise<SocialConnectionResponse> {
+  const { provider: existingProvider, ...existingBody } = existingAccount;
+  const { provider: targetProvider, ...targetBody } = targetAccount;
   // 제공자 인증 실패도 401이며, Apple 승인 코드는 한 번만 사용할 수 있다.
   return api
-    .post(apiPaths.authConnection(provider), {
-      json: body,
+    .post(apiPaths.authConnection(targetProvider), {
+      json: { existingProvider, existingAccount: existingBody, targetAccount: targetBody },
       retry: 0,
       context: { requiredSessionVersion, skipAuthRefresh: true },
     })

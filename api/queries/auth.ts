@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchSocialConnections, postLogout, postSocialConnection } from "@/api/endpoints/auth";
 import { getHttpStatus } from "@/api/error";
 import { queryKeys } from "@/api/query-keys";
-import type { SocialConnectionCredentials, SocialConnectionsResponse } from "@/api/types/auth";
+import type { SocialConnectionCredentialsPair, SocialConnectionsResponse } from "@/api/types/auth";
 import { useSessionStore } from "@/stores/sessionStore";
 
 export function useLogoutMutation() {
@@ -35,7 +35,7 @@ export function useConnectSocialAccount() {
       credentials,
       sessionVersion,
     }: {
-      credentials: SocialConnectionCredentials;
+      credentials: SocialConnectionCredentialsPair;
       sessionVersion: number;
     }) => postSocialConnection(credentials, sessionVersion),
     retry: false,
