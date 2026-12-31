@@ -82,6 +82,10 @@ EXPO_PUBLIC_USE_MOCK_API=false
 # 빌드할 플랫폼에 해당하는 Firebase 설정 파일 경로
 GOOGLE_SERVICES_JSON=./google-services.json
 GOOGLE_SERVICES_PLIST=./GoogleService-Info.plist
+
+# Google 로그인용 OAuth Client ID
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=your-ios-client-id.apps.googleusercontent.com
 ```
 
 Firebase 설정 파일은 팀에서 전달받아 해당 경로에 배치합니다. Kakao·Firebase의 앱 등록 정보도 빌드 대상과 일치해야 합니다.
@@ -114,7 +118,23 @@ Apple 로그인을 확인하려면 `com.safemedi` App ID에 Sign in with Apple�
 
 기존 `ios/` 디렉터리가 있으면 `yarn expo prebuild --platform ios`를 먼저 실행해 Apple 로그인 entitlement를 반영합니다. `ios/`가 없는 최초 빌드에서는 `yarn ios --device`가 prebuild를 자동으로 실행합니다.
 
+시뮬레이터에서 Apple 로그인을 확인할 때는 기존 개발 서명이 설정된 Xcode의 `safeMedi` 스킴으로 개발 앱을 빌드합니다. `CODE_SIGNING_ALLOWED=NO`로 빌드하면 프로젝트 파일에 entitlement가 있어도 설치한 앱 서명에서 빠질 수 있습니다. 빌드한 앱을 설치하기 전에 서명에 해당 항목이 있는지 확인합니다.
+
+```bash
+codesign -d --entitlements - --xml "/path/to/SafeMedi.app" 2>/dev/null |
+  grep -q '<key>com.apple.developer.applesignin</key>'
+```
+
 `yarn ios --device`로 개발 앱을 빌드한 뒤 iPhone에서 첫 로그인, 로그아웃 후 재로그인, 회원 탈퇴 후 Apple 연결 해제를 확인합니다.
+
+Google 로그인에서는 앱의 Web Client ID와 백엔드의 `GOOGLE_OAUTH_CLIENT_ID`에 동일한 Web Client ID를 사용합니다. iOS Client ID는 iOS 앱의 Bundle ID에 대응하는 별도 값입니다. 로그인 요청이 `503/AUTH_004`로 실패하면 백엔드 로그에서 Client ID 누락과 Google 공개키 또는 서명 검증 오류를 구분합니다.
+
+iOS에서 `sdk-error code=-2 domain=com.google.GIDSignIn`이 찍히면 Google SDK가 인증 상태를 키체인에 저장하지 못한 것입니다. 시뮬레이터 앱을 기존 개발 서명으로 빌드한 뒤, 앱 서명에 기본 키체인 그룹을 위한 앱 식별자가 있는지 확인합니다.
+
+```bash
+codesign -d --entitlements - --xml "/path/to/SafeMedi.app" 2>/dev/null |
+  grep -Eq '<key>(com\.apple\.)?application-identifier</key>'
+```
 
 ### 주요 명령어
 
