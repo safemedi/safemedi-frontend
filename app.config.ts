@@ -4,6 +4,7 @@ import { withRunOnce } from "expo/config-plugins";
 const KAKAO_LOGIN_PLUGIN_NAME = "@react-native-seoul/kakao-login";
 const GOOGLE_LOGIN_PLUGIN_NAME = "@react-native-google-signin/google-signin";
 const APPLE_LOGIN_PLUGIN_NAME = "expo-apple-authentication";
+const APPLE_SIGNING_CHECK_PLUGIN = "./plugins/withIosAppleSignInSigningCheck.js";
 const EXPO_BUILD_PROPERTIES_PLUGIN_NAME = "expo-build-properties";
 const EXPO_LOCATION_PLUGIN_NAME = "expo-location";
 const SENTRY_PLUGIN_NAME = "@sentry/react-native/expo";
@@ -57,6 +58,7 @@ function stripManagedPlugins(plugins: readonly PluginEntry[]): PluginEntry[] {
       pluginName !== KAKAO_LOGIN_PLUGIN_NAME &&
       pluginName !== GOOGLE_LOGIN_PLUGIN_NAME &&
       pluginName !== APPLE_LOGIN_PLUGIN_NAME &&
+      pluginName !== APPLE_SIGNING_CHECK_PLUGIN &&
       pluginName !== EXPO_BUILD_PROPERTIES_PLUGIN_NAME &&
       pluginName !== EXPO_LOCATION_PLUGIN_NAME
     );
@@ -115,7 +117,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...googleLoginPlugins,
       ...(e2e
         ? []
-        : [APPLE_LOGIN_PLUGIN_NAME, "./plugins/withIosFirebase.js", "./plugins/withAndroidFcm.js"]),
+        : [
+            APPLE_LOGIN_PLUGIN_NAME,
+            APPLE_SIGNING_CHECK_PLUGIN,
+            "./plugins/withIosFirebase.js",
+            "./plugins/withAndroidFcm.js",
+          ]),
       "./plugins/withIosPodDeploymentTarget.js",
       [
         KAKAO_LOGIN_PLUGIN_NAME,

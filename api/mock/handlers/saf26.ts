@@ -1,3 +1,4 @@
+import { registerSocialConnectionMocks } from "@/api/mock/handlers/social-connections";
 import type { MockRegistry } from "@/api/mock/registry";
 import { mockState } from "@/api/mock/state";
 import { apiPaths } from "@/api/paths";
@@ -80,6 +81,7 @@ function buildMockDailyCompliance(startDate: string, endDate: string) {
 
 export function registerSaf26Mocks(registry: MockRegistry): void {
   // --- Auth ---
+  registerSocialConnectionMocks(registry);
   registry.registerMatch(
     "POST",
     (p) => RX.authLogin.test(p),

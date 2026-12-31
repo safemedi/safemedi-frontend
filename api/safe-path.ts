@@ -1,8 +1,11 @@
 import { apiPaths } from "@/api/paths";
 
-const staticPaths = new Set<string>(
-  Object.values(apiPaths).filter((path) => typeof path === "string"),
-);
+const staticPaths = new Set<string>([
+  ...Object.values(apiPaths).filter((path) => typeof path === "string"),
+  apiPaths.authLogin("kakao"),
+  apiPaths.authLogin("google"),
+  apiPaths.authLogin("apple"),
+]);
 
 // 호스트, 검색어, 토큰은 버리고 등록된 라우트의 형태만 보존한다.
 export function safePath(path: string): string {

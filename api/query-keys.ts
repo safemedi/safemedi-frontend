@@ -2,6 +2,8 @@ export const queryKeys = {
   auth: {
     login: ["auth", "login"] as const,
     logout: ["auth", "logout"] as const,
+    connections: ["auth", "connections"] as const,
+    connect: ["auth", "connect"] as const,
   },
   dashboard: {
     markRecords: ["dashboard", "mark-records"] as const,

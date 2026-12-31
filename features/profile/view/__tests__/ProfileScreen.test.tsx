@@ -107,6 +107,12 @@ jest.mock("@/features/profile/view/components/AppInfoSection", () => {
   return { AppInfoSection: () => React.createElement(Text, null, "앱 정보") };
 });
 
+jest.mock("@/features/profile/social-connections/SocialConnectionsSection", () => {
+  const React = require("react");
+  const { Text } = require("react-native");
+  return { SocialConnectionsSection: () => React.createElement(Text, null, "소셜 계정 연동") };
+});
+
 jest.mock("@/features/profile/view/components/LogoutButton", () => {
   const React = require("react");
   const { Pressable, Text } = require("react-native");
@@ -149,6 +155,7 @@ describe("프로필 기본 화면", () => {
     expect(getByText("가족 프로필")).toBeTruthy();
     expect(getByText("건강 정보")).toBeTruthy();
     expect(getByText("설정")).toBeTruthy();
+    expect(getByText("소셜 계정 연동")).toBeTruthy();
   });
 
   it("로그아웃 시 세션/유저를 정리하고 관련 쿼리를 제거한다", () => {

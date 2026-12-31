@@ -77,6 +77,7 @@ describe("app.config", () => {
     expect(result.ios?.bundleIdentifier).toBe("com.safemedi.e2e");
     expect(result.ios?.usesAppleSignIn).toBe(false);
     expect(result.plugins).not.toContain("expo-apple-authentication");
+    expect(result.plugins).not.toContain("./plugins/withIosAppleSignInSigningCheck.js");
     expect(result.android?.intentFilters).toEqual([]);
     expect(result.ios?.associatedDomains).toEqual([]);
     expect(result.android?.googleServicesFile).toBeUndefined();
@@ -114,6 +115,7 @@ describe("app.config", () => {
     expect(result.plugins?.[1]).toBe("./plugins/withIosKakaoAppDelegateFix.js");
     expect(result.ios?.usesAppleSignIn).toBe(true);
     expect(result.plugins).toContain("expo-apple-authentication");
+    expect(result.plugins).toContain("./plugins/withIosAppleSignInSigningCheck.js");
     expect(result.plugins).toEqual(
       expect.arrayContaining([
         "expo-font",

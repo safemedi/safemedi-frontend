@@ -108,24 +108,26 @@ it("Apple 로그인을 취소하면 요청과 오류 알림 없이 버튼을 다
   }
 });
 
+const googleSignInSuccess = {
+  type: "success",
+  data: {
+    idToken: "google-id-token",
+    serverAuthCode: null,
+    scopes: [],
+    user: {
+      id: "google-user",
+      name: null,
+      email: "test@example.com",
+      photo: null,
+      givenName: null,
+      familyName: null,
+    },
+  },
+} satisfies Awaited<ReturnType<typeof GoogleSignin.signIn>>;
+
 it("Google ID 토큰으로 로그인하고 신규 사용자의 세션과 프로필을 저장한다", async () => {
   jest.mocked(GoogleSignin.hasPlayServices).mockResolvedValue(true);
-  jest.mocked(GoogleSignin.signIn).mockResolvedValue({
-    type: "success",
-    data: {
-      idToken: "google-id-token",
-      serverAuthCode: null,
-      scopes: [],
-      user: {
-        id: "google-user",
-        name: null,
-        email: "test@example.com",
-        photo: null,
-        givenName: null,
-        familyName: null,
-      },
-    },
-  });
+  jest.mocked(GoogleSignin.signIn).mockResolvedValue(googleSignInSuccess);
   respond("POST", paths.authLogin("google"), {
     body: { ...tokens, isTutorialCompleted: false },
   });
@@ -144,6 +146,125 @@ it("Google ID 토큰으로 로그인하고 신규 사용자의 세션과 프로�
   expect(requests[1].headers.get("authorization")).toBe("Bearer first");
   expect(useSessionStore.getState()).toMatchObject({ ...tokens, isTutorialCompleted: false });
   expect(client.getQueryData(queryKeys.user.me)).toMatchObject({ displayName: "신규 사용자" });
+});
+
+it.each([
+  "apple",
+  "google",
+] as const)("iOS에서 %s 네이티브 인증이 실패하면 로그인 API를 호출하지 않는다", async (provider) => {
+  const platform = jest.replaceProperty(Platform, "OS", "ios");
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  const log = jest.spyOn(console, "log").mockImplementation(() => {});
+  try {
+    const error = new Error("native error with sensitive details");
+    if (provider === "apple") {
+      jest.mocked(AppleAuthentication.signInAsync).mockRejectedValueOnce(error);
+    } else {
+      jest.mocked(GoogleSignin.signIn).mockRejectedValueOnce(
+        Object.assign(error, {
+          code: "-10",
+          domain: "org.openid.appauth.oauth_token",
+          userInfo: { privateValue: "native error payload" },
+        }),
+      );
+    }
+    const { result } = renderViewModel(useLoginViewModel);
+    await waitFor(() => expect(result.current.canUseAppleLogin).toBe(true));
+    await act(() =>
+      provider === "apple" ? result.current.handleAppleLogin() : result.current.handleGoogleLogin(),
+    );
+
+    const name = provider === "apple" ? "Apple" : "Google";
+    expect(requests).toHaveLength(0);
+    expect(alert).toHaveBeenCalledWith(
+      "로그인 실패",
+      `${name} 인증을 완료하지 못했습니다. 다시 시도해 주세요.`,
+    );
+    const detail =
+      provider === "google" ? " (sdk-error code=-10 domain=org.openid.appauth.oauth_token)" : "";
+    expect(log).toHaveBeenCalledWith(`[auth] ${provider} native sign-in failed${detail}`);
+    expect(JSON.stringify(log.mock.calls)).not.toContain(error.message);
+    expect(JSON.stringify(log.mock.calls)).not.toContain("native error payload");
+    expect(result.current.isLoggingIn).toBe(false);
+  } finally {
+    log.mockRestore();
+    alert.mockRestore();
+    platform.restore();
+  }
+});
+
+it("Google SDK 성공 응답에 ID 토큰이 없으면 누락을 기록하고 로그인 API를 호출하지 않는다", async () => {
+  const platform = jest.replaceProperty(Platform, "OS", "ios");
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  const log = jest.spyOn(console, "log").mockImplementation(() => {});
+  try {
+    jest.mocked(GoogleSignin.signIn).mockResolvedValueOnce({
+      ...googleSignInSuccess,
+      data: { ...googleSignInSuccess.data, idToken: null },
+    });
+
+    const { result } = renderViewModel(useLoginViewModel);
+    await waitFor(() => expect(result.current.canUseAppleLogin).toBe(true));
+    await act(() => result.current.handleGoogleLogin());
+
+    expect(requests).toHaveLength(0);
+    expect(log).toHaveBeenCalledWith("[auth] google native sign-in failed (missing-id-token)");
+    expect(result.current.isLoggingIn).toBe(false);
+  } finally {
+    log.mockRestore();
+    alert.mockRestore();
+    platform.restore();
+  }
+});
+
+it("iOS Google 키체인 저장 실패를 안내하고 로그인 API를 호출하지 않는다", async () => {
+  const platform = jest.replaceProperty(Platform, "OS", "ios");
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  try {
+    jest.mocked(GoogleSignin.signIn).mockRejectedValueOnce({
+      code: "-2",
+      domain: "com.google.GIDSignIn",
+    });
+    const { result } = renderViewModel(useLoginViewModel);
+    await waitFor(() => expect(result.current.canUseAppleLogin).toBe(true));
+    await act(() => result.current.handleGoogleLogin());
+
+    expect(requests).toHaveLength(0);
+    expect(alert).toHaveBeenCalledWith(
+      "로그인 실패",
+      "Google 로그인 정보를 기기의 키체인에 저장하지 못했습니다.",
+    );
+  } finally {
+    alert.mockRestore();
+    platform.restore();
+  }
+});
+
+it("iOS Google 인증 후 로그인 API가 503을 반환하면 서버 오류를 표시한다", async () => {
+  const platform = jest.replaceProperty(Platform, "OS", "ios");
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  try {
+    jest.mocked(GoogleSignin.signIn).mockResolvedValue(googleSignInSuccess);
+    const message = "현재 Google 로그인을 사용할 수 없습니다.";
+    respond("POST", paths.authLogin("google"), {
+      status: 503,
+      body: { code: "AUTH_004", message },
+    });
+
+    const { result } = renderViewModel(useLoginViewModel);
+    expect(result.current.canUseGoogleLogin).toBe(true);
+    await act(() => result.current.handleGoogleLogin());
+
+    expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
+      paths.authLogin("google"),
+    ]);
+    expect(alert).toHaveBeenCalledWith("로그인 실패", message);
+    expect(useSessionStore.getState().accessToken).toBeNull();
+    expect(result.current.isLoggingIn).toBe(false);
+  } finally {
+    alert.mockRestore();
+    platform.restore();
+  }
 });
 
 it("Google 계정 선택을 취소하면 세션 요청 없이 로그인 버튼을 다시 활성화한다", async () => {
